@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 数据与训练产物（体积大 / 含隐私）
+data/
+*.npy
+*.jsonl
+selfplay.jsonl
+*.pt.bak
+policy_prev.pt
+
+# KataGo 二进制与网络模型（体积大，按 scripts 脚本自行下载）
+katago/
+*.bin.gz
+*.txt.gz
+
+# 凭据与本地配置（绝不入库）
+.gh-token
+_tok.txt
+*.token
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+*.swp
+.workbuddy/

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="一个接入 KataGo 职业引擎、可持续自主学习的 19 路围棋 AI 对弈平台。">
+<title>AI 围棋棋手 · 项目介绍</title>
+<style>
+  :root{
+    --bg:#0b0c12; --panel:rgba(24,27,39,.72); --line:#2e3247;
+    --gold:#e6b968; --gold2:#f7dca4; --jade:#5fb98e; --accent:#e8634a;
+    --txt:#eef0f8; --sub:#9a9fb5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1000px 600px at 12% -8%, rgba(230,185,104,.14), transparent 55%),
+      radial-gradient(900px 600px at 92% 6%, rgba(95,150,200,.12), transparent 52%),
+      radial-gradient(760px 520px at 50% 108%, rgba(95,185,142,.09), transparent 60%),
+      var(--bg);
+    color:var(--txt);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7;min-height:100vh;overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.014) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.014) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 80%)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+
+  /* 顶栏 */
+  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand{font-weight:800;letter-spacing:3px;font-size:18px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--sub);-webkit-text-fill-color:var(--sub);font-weight:400;margin-top:2px}
+  .nav-links{display:flex;gap:22px;font-size:13px;color:var(--sub)}
+  .nav-links a{color:var(--sub);text-decoration:none;transition:.2s}
+  .nav-links a:hover{color:var(--gold2)}
+  .btn-sm{border:1px solid var(--gold);color:var(--gold2);background:rgba(230,185,104,.08);
+    padding:7px 16px;border-radius:9px;text-decoration:none;font-size:13px;transition:.2s}
+  .btn-sm:hover{background:rgba(230,185,104,.18)}
+
+  /* Hero */
+  .hero{text-align:center;padding:76px 0 54px;position:relative}
+  .hero .go-mark{font-size:60px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+  .hero h1{font-size:clamp(34px,6vw,60px);letter-spacing:10px;font-weight:800;
+    background:linear-gradient(180deg,var(--gold2),var(--gold) 58%,#b17f38);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 30px rgba(230,185,104,.15)}
+  .hero .tag{font-size:clamp(14px,2.4vw,18px);color:var(--sub);letter-spacing:3px;margin-top:14px}
+  .hero .desc{max-width:680px;margin:22px auto 0;color:var(--sub);font-size:15px;line-height:1.9}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{border-radius:12px;padding:14px 30px;font-size:16px;font-weight:600;text-decoration:none;
+    transition:.2s;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn-main{background:linear-gradient(135deg,#a9742e,#d19a45);color:#fff;border:1px solid var(--gold);
+    box-shadow:0 8px 26px rgba(209,154,69,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(209,154,69,.45)}
+  .btn-ghost{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--txt)}
+  .btn-ghost:hover{border-color:var(--jade);color:var(--jade)}
+  .status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:26px;font-size:12px;color:var(--sub);
+    border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--jade);box-shadow:0 0 10px var(--jade)}
+
+  /* 通用 section */
+  section{padding:44px 0}
+  .sec-tag{font-size:12px;color:var(--jade);letter-spacing:3px;font-weight:600;text-transform:uppercase}
+  h2{font-size:clamp(22px,3.6vw,32px);letter-spacing:2px;margin:8px 0 24px;font-weight:700}
+  .sec-desc{color:var(--sub);font-size:14px;max-width:760px;margin-bottom:26px}
+
+  /* 特性卡片 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
+    transition:.2s}
+  .card:hover{transform:translateY(-3px);border-color:rgba(230,185,104,.5)}
+  .card .ico{font-size:28px;margin-bottom:10px}
+  .card h3{font-size:16px;color:var(--gold2);margin-bottom:8px}
+  .card p{font-size:13px;color:var(--sub);line-height:1.8}
+
+  /* 数据条 */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;text-align:center}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 10px}
+  .stat .num{font-size:30px;font-weight:800;color:var(--gold2)}
+  .stat .lab{font-size:12px;color:var(--sub);margin-top:4px}
+
+  /* 架构流程 */
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center}
+  .node{flex:1;min-width:150px;max-width:210px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:18px 14px;text-align:center}
+  .node .n-ico{font-size:24px}
+  .node h4{font-size:14px;color:var(--gold2);margin:8px 0 4px}
+  .node p{font-size:12px;color:var(--sub)}
+  .arrow{align-self:center;color:var(--gold);font-size:20px;opacity:.6}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);font-size:13px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
+  th{color:var(--gold2);font-weight:600;background:rgba(230,185,104,.05)}
+  td{color:var(--sub)}
+  .win{color:var(--jade);font-weight:600}
+  .lose{color:var(--accent)}
+
+  code{background:rgba(230,185,104,.1);color:var(--gold2);padding:2px 7px;border-radius:5px;font-size:12px}
+  pre{background:#0e1017;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;
+    font-size:12px;line-height:1.8;color:#cdd3e0}
+
+  /* 底部 CTA */
+  .final-cta{text-align:center;padding:60px 0 30px}
+  .final-cta h2{font-size:clamp(24px,4vw,36px)}
+  footer{border-top:1px solid rgba(255,255,255,.06);padding:24px 0;text-align:center;
+    color:var(--sub);font-size:12px;margin-top:30px}
+  @media(max-width:700px){.nav-links{display:none}.hero{padding:52px 0 36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">AI 围棋棋手<small>KATA-GO PLAYER</small></div>
+    <div class="nav-links">
+      <a href="#features">核心能力</a>
+      <a href="#arch">技术架构</a>
+      <a href="#eval">棋力验证</a>
+      <a href="#run">本地运行</a>
+    </div>
+    <a class="btn-sm" href="game.html">开始对弈 →</a>
+  </nav>
+
+  <header class="hero">
+    <div class="go-mark">⚫⚪</div>
+    <h1>AI 围棋棋手</h1>
+    <div class="tag">19 路标准围棋 · KataGo 职业引擎 · 自主学习</div>
+    <p class="desc">一个能持续学习的围棋对弈平台。接入 KataGo 职业级引擎作为强手档，配合策略网络、目数评估、对杀守卫与职业棋谱学习，追求每一步都高效、像职业棋手一样思考。</p>
+    <div class="cta">
+      <a class="btn btn-main" href="game.html">⚔️ 开始对弈</a>
+      <a class="btn btn-ghost" href="#features">了解项目 ↓</a>
+    </div>
+    <div class="status-pill"><span class="dot"></span> 强手引擎在线 · 支持形势判断 / 手动数棋 / AI 复盘</div>
+  </header>
+
+  <section id="features">
+    <div class="sec-tag">FEATURES / 核心能力</div>
+    <h2>它不只是会下棋</h2>
+    <p class="sec-desc">从开局定式到终局数目，覆盖一盘棋的完整链路；并且能把你下的棋、导入的职业棋谱持续吸收，不断变强。</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🧠</div><h3>KataGo 职业引擎</h3><p>强手档接入 KataGo b10c128 网络，200 visits 搜索，约每手 8～18 秒，职业级棋力。单手实测 3～8 秒，棋力与速度平衡。</p></div>
+      <div class="card"><div class="ico">🗡️</div><h3>对杀守卫</h3><p>当 KataGo 在多气贴身对杀中低估生死、想脱先占大场时，守卫会把它拉回应提/救援的急所；救不活的棋则尊重弃子判断。</p></div>
+      <div class="card"><div class="ico">📊</div><h3>形势判断 & 手动数棋</h3><p>随时查看双方目数与领先落后，棋盘标出判定地盘；终局可手动标记死子精确数子，判错可反复调整重数。</p></div>
+      <div class="card"><div class="ico">📚</div><h3>职业棋谱学习</h3><p>内置开局库 / 定式 / 征子 / 对杀 / 收官知识库，并可导入 SGF 棋谱、自我对弈、持续训练策略与目数网络。</p></div>
+      <div class="card"><div class="ico">🔁</div><h3>AI 复盘</h3><p>逐手点评好棋 / 正着 / 一般 / 缓手 / 失着，点击任意一手在棋盘上回看，快速定位问题手。</p></div>
+      <div class="card"><div class="ico">⚔️</div><h3>打劫与让子</h3><p>严格实现劫禁手（禁止立即回提），棋盘高亮劫禁点；支持 2～9 子让子局，白棋贴目相应调整。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-tag">HIGHLIGHTS / 关键数据</div>
+    <h2>用数据说话</h2>
+    <div class="stats">
+      <div class="stat"><div class="num">19</div><div class="lab">标准棋盘路数</div></div>
+      <div class="stat"><div class="num">200</div><div class="lab">KataGo 搜索/手</div></div>
+      <div class="stat"><div class="num">75%</div><div class="lab">引擎升级对局胜率</div></div>
+      <div class="stat"><div class="num">33万+</div><div class="lab">职业棋谱样本</div></div>
+    </div>
+  </section>
+
+  <section id="arch">
+    <div class="sec-tag">ARCHITECTURE / 技术架构</div>
+    <h2>一步棋是怎么算出来的</h2>
+    <p class="sec-desc">前端负责交互与棋盘渲染，后端把多层信号融合成一个着法：强手档由 KataGo 主导，其余档位由策略网络 + 目数搜索 + 战术模块协同。</p>
+    <div class="flow">
+      <div class="node"><div class="n-ico">🖱️</div><h4>前端棋盘</h4><p>落子 / 劫 / 数子 / 复盘交互</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n-ico">🌐</div><h4>API 服务</h4><p>Flask + PyTorch CPU</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n-ico">🧩</div><h4>选点融合</h4><p>策略先验 + 目数 + 战术 + 守卫</p></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n-ico">♟️</div><h4>KataGo / 网络</h4><p>强手深度搜索 + 自主学习</p></div>
+    </div>
+    <p class="sec-desc" style="margin-top:22px">主要模块：<code>server.py</code> 统一接口 · <code>engine.py</code> 落子与劫规则 · <code>katago_bridge.py</code> 引擎桥接 · <code>fight_guard.py</code> 对杀守卫 · <code>scoring.py</code> 中国规则数子 · <code>quality.py</code> 废着过滤 · <code>global_sense.py</code> 大局观 · <code>search.py</code> 深算。</p>
+  </section>
+
+  <section id="eval">
+    <div class="sec-tag">EVALUATION / 棋力验证</div>
+    <h2>A/B 对局结果</h2>
+    <p class="sec-desc">确定性自对弈，中国规则数子，双方各执黑白。升级 KataGo 引擎后，对旧强手版取得 3 胜 1 负；加入对杀守卫后同样 3 胜 1 负，且未削弱棋力。</p>
+    <table>
+      <thead><tr><th>验证项</th><th>对手</th><th>结果</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>KataGo 引擎升级</td><td>旧强手（价值搜索+深算）</td><td><span class="win">3 胜 1 负（75%）</span></td><td>棋力显著提升</td></tr>
+        <tr><td>对杀守卫</td><td>无守卫版 KataGo</td><td><span class="win">3 胜 1 负（75%）</span></td><td>帮忙不添乱</td></tr>
+        <tr><td>单手耗时（线上实测）</td><td>b10c128 · 200 visits</td><td>约 8.4 秒（开局）</td><td>在 90 秒超时内安全</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="run">
+    <div class="sec-tag">QUICK START / 本地运行</div>
+    <h2>自己跑起来</h2>
+    <p class="sec-desc">本仓库的 <code>index.html</code> 是介绍页，<code>game.html</code> 是对弈页（默认连接已上线的公共后端）。若想本地自建后端，按下面步骤：</p>
+    <pre>git clone &lt;your-repo-url&gt;.git
+cd ai-go-player
+pip install -r requirements.txt
+python server.py          # 默认监听 3000，可按需修改
+# 浏览器打开 game.html，若用本地后端，把其中 MODEL_SERVER 改为 http://127.0.0.1:8765</pre>
+    <p class="sec-desc">KataGo 引擎与网络模型体积较大，未随仓库分发；可在 <code>scripts/</code> 中按脚本下载放置到 <code>katago/</code>，无引擎时自动回退价值搜索，仍可正常对弈。</p>
+  </section>
+
+  <div class="final-cta">
+    <h2>准备好下一盘了吗？</h2>
+    <p class="sec-desc" style="margin:0 auto 22px">选择执黑或执白、设置让子与棋力，落子即战。</p>
+    <a class="btn btn-main" href="game.html">⚔️ 进入对弈界面</a>
+  </div>
+
+  <footer>
+    AI 围棋棋手 · 19 路标准围棋 · KataGo 职业引擎 + 自主学习 · MIT License
+  </footer>
+</div>
+</body>
+</html>
