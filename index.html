@@ -137,15 +137,93 @@
   .final-cta h2{font-size:clamp(24px,4vw,36px)}
   footer{border-top:1px solid rgba(255,255,255,.06);padding:24px 0;text-align:center;
     color:var(--sub);font-size:12px;margin-top:30px}
+  /* ===== 鼠标追光 ===== */
+  #cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(230,185,104,.11) 0%,rgba(95,185,142,.06) 36%,transparent 70%);
+    pointer-events:none;z-index:0;will-change:transform;mix-blend-mode:screen}
+  .card,.win-card{position:relative}
+  .card::after,.win-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(230,185,104,.14),transparent 62%);
+    opacity:0;transition:opacity .3s}
+  .card:hover::after,.win-card:hover::after{opacity:1}
+  .card{transform-style:preserve-3d;will-change:transform}
+
+  /* Hero 两栏 + 棋盘 */
+  .hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;text-align:left}
+  .hero-inner .desc{margin:22px 0 0}
+  .hero-inner .cta{justify-content:flex-start}
+  .board-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
+  .board-glow{position:absolute;width:82%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,rgba(230,185,104,.18),transparent 68%);filter:blur(26px)}
+  .mini-board{position:relative;width:100%;max-width:350px;aspect-ratio:1;border-radius:18px;padding:13px;
+    background:linear-gradient(145deg,#e0b175,#b07c3d);
+    box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.4),0 0 0 1px rgba(0,0,0,.3);
+    animation:boardFloat 7s ease-in-out infinite}
+  @keyframes boardFloat{0%,100%{transform:perspective(900px) rotateX(9deg) rotateY(-11deg) translateY(0)}
+    50%{transform:perspective(900px) rotateX(5deg) rotateY(-6deg) translateY(-12px)}}
+  .mini-board svg,.joseki-board svg{width:100%;height:100%;display:block;border-radius:5px}
+  .board-cap{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:11px;color:var(--sub);background:rgba(11,12,18,.92);border:1px solid var(--line);
+    padding:5px 15px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .stone{animation:drop .45s cubic-bezier(.2,.9,.3,1.2) backwards}
+  @keyframes drop{from{opacity:0;transform:translateY(-9px) scale(.6)}to{opacity:1;transform:none}}
+
+  /* 定式互动 */
+  .joseki-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px;
+    display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:center;
+    box-shadow:0 12px 34px rgba(0,0,0,.28)}
+  .joseki-board{width:100%;aspect-ratio:1;border-radius:12px;padding:10px;
+    background:linear-gradient(145deg,#e0b175,#b07c3d);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.32),0 12px 30px rgba(0,0,0,.42)}
+  .joseki-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .joseki-tab{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--sub);
+    padding:8px 15px;border-radius:9px;font-size:13px;cursor:pointer;transition:.2s}
+  .joseki-tab:hover{border-color:var(--gold);color:var(--gold2)}
+  .joseki-tab.on{background:linear-gradient(135deg,#a9742e,#d19a45);color:#fff;border-color:var(--gold);
+    box-shadow:0 5px 18px rgba(209,154,69,.3)}
+  .joseki-name{font-size:19px;color:var(--gold2);font-weight:700;margin-bottom:8px}
+  .joseki-desc{font-size:13px;color:var(--sub);line-height:1.95}
+  .joseki-moves{font-size:11px;color:#868ba1;margin-top:12px;line-height:1.85;
+    font-family:"Consolas","SFMono-Regular",monospace}
+
+  /* 滚动渐显 */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  .num.count{font-variant-numeric:tabular-nums}
+
+  /* 返回顶部 */
+  #backTop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--gold);background:rgba(20,24,36,.92);color:var(--gold2);font-size:19px;
+    cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:20;backdrop-filter:blur(8px)}
+  #backTop.show{opacity:1;pointer-events:auto}
+  #backTop:hover{background:rgba(230,185,104,.2);transform:translateY(-2px)}
+  nav a.active{color:var(--gold2)!important}
+
+  @media(max-width:820px){
+    .hero-inner{grid-template-columns:1fr;gap:26px}
+    .hero-inner .cta{justify-content:center}
+    .hero-inner .desc{margin:22px auto 0}
+    .board-stage{min-height:270px}
+    .mini-board{max-width:290px}
+    .joseki-box{grid-template-columns:1fr}
+    .joseki-board{max-width:280px;margin:0 auto}
+  }
   @media(max-width:700px){.nav-links{display:none}.hero{padding:52px 0 36px}}
+  @media(prefers-reduced-motion:reduce){
+    .mini-board{animation:none;transform:none}
+    .stone{animation:none}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
+<div id="cursor-glow"></div>
 <div class="wrap">
   <nav>
     <div class="brand">AI 围棋棋手<small>KATA-GO PLAYER</small></div>
     <div class="nav-links">
       <a href="#features">核心能力</a>
+      <a href="#joseki">互动定式</a>
       <a href="#arch">技术架构</a>
       <a href="#eval">棋力验证</a>
       <a href="#run">本地运行</a>
@@ -154,15 +232,26 @@
   </nav>
 
   <header class="hero">
-    <div class="go-mark">⚫⚪</div>
-    <h1>AI 围棋棋手</h1>
-    <div class="tag">19 路标准围棋 · KataGo 职业引擎 · 自主学习</div>
-    <p class="desc">一个能持续学习的围棋对弈平台。接入 KataGo 职业级引擎作为强手档，配合策略网络、目数评估、对杀守卫与职业棋谱学习，追求每一步都高效、像职业棋手一样思考。</p>
-    <div class="cta">
-      <a class="btn btn-main" href="game.html">⚔️ 开始对弈</a>
-      <a class="btn btn-ghost" href="#features">了解项目 ↓</a>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="go-mark">⚫⚪</div>
+        <h1>AI 围棋棋手</h1>
+        <div class="tag">19 路标准围棋 · KataGo 职业引擎 · 自主学习</div>
+        <p class="desc">一个能持续学习的围棋对弈平台。接入 KataGo 职业级引擎作为强手档，配合策略网络、目数评估、对杀守卫与职业棋谱学习，追求每一步都高效、像职业棋手一样思考。</p>
+        <div class="cta">
+          <a class="btn btn-main" href="game.html">⚔️ 开始对弈</a>
+          <a class="btn btn-ghost" href="#features">了解项目 ↓</a>
+        </div>
+        <div class="status-pill"><span class="dot"></span> 强手引擎在线 · 支持形势判断 / 手动数棋 / AI 复盘</div>
+      </div>
+      <div class="board-stage">
+        <div class="board-glow"></div>
+        <div class="mini-board">
+          <svg id="heroBoard" viewBox="0 0 100 100" role="img" aria-label="围棋开局棋盘"></svg>
+          <div class="board-cap" id="heroCap">点击棋盘，看 AI 如何应招</div>
+        </div>
+      </div>
     </div>
-    <div class="status-pill"><span class="dot"></span> 强手引擎在线 · 支持形势判断 / 手动数棋 / AI 复盘</div>
   </header>
 
   <section id="features">
@@ -183,10 +272,30 @@
     <div class="sec-tag">HIGHLIGHTS / 关键数据</div>
     <h2>用数据说话</h2>
     <div class="stats">
-      <div class="stat"><div class="num">19</div><div class="lab">标准棋盘路数</div></div>
-      <div class="stat"><div class="num">200</div><div class="lab">KataGo 搜索/手</div></div>
-      <div class="stat"><div class="num">75%</div><div class="lab">引擎升级对局胜率</div></div>
-      <div class="stat"><div class="num">9.9万+</div><div class="lab">职业 / 业余棋谱样本</div></div>
+      <div class="stat"><div class="num count" data-to="19">0</div><div class="lab">标准棋盘路数</div></div>
+      <div class="stat"><div class="num count" data-to="200">0</div><div class="lab">KataGo 搜索/手</div></div>
+      <div class="stat"><div class="num count" data-to="75" data-suffix="%">0</div><div class="lab">引擎升级对局胜率</div></div>
+      <div class="stat"><div class="num count" data-to="9.9" data-dec="1" data-suffix="万+">0</div><div class="lab">职业 / 业余棋谱样本</div></div>
+    </div>
+  </section>
+
+  <section id="joseki">
+    <div class="sec-tag">INTERACTIVE / 互动演示</div>
+    <h2>亲手摆一摆开局定式</h2>
+    <p class="sec-desc">点选下面的经典布局，棋盘会逐手演示；也可以在左侧棋盘上点击落子，与内置的简易应对下几手。看看职业棋手是如何占角、挂角、拆边的。</p>
+    <div class="joseki-box">
+      <div class="joseki-board"><svg id="josekiBoard" viewBox="0 0 100 100" role="img" aria-label="定式演示棋盘"></svg></div>
+      <div class="joseki-info">
+        <div class="joseki-tabs">
+          <button class="joseki-tab on" data-j="star">星位小飞挂</button>
+          <button class="joseki-tab" data-j="komoku">小目一间夹</button>
+          <button class="joseki-tab" data-j="china">中国流</button>
+          <button class="joseki-tab" data-j="sanren">三连星</button>
+        </div>
+        <div class="joseki-name" id="jName">星位小飞挂</div>
+        <div class="joseki-desc" id="jDesc">黑先占星位，白小飞挂角，黑小飞守角——这是最基础的星位攻防骨架，后续可向两边拆二或夹击。</div>
+        <div class="joseki-moves" id="jMoves">1. 黑 → 星位　2. 白 → 小飞挂　3. 黑 → 小飞守　4. 白 → 拆二</div>
+      </div>
     </div>
   </section>
 
@@ -373,5 +482,188 @@ python server.py          # 默认监听 3000，可按需修改
     AI 围棋棋手 · 19 路标准围棋 · KataGo 职业引擎 + 自主学习 · MIT License
   </footer>
 </div>
+
+<button id="backTop" title="返回顶部" aria-label="返回顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 鼠标追光：光标光晕 + 卡片 3D 跟随 ---------- */
+  var glow = document.getElementById('cursor-glow');
+  var gx = innerWidth/2, gy = innerHeight/2, cx = gx, cy = gy;
+  document.addEventListener('pointermove', function(e){
+    gx = e.clientX; gy = e.clientY;
+    ['card','win-card'].forEach(function(cls){
+      var el = e.target.closest && e.target.closest('.'+cls);
+      if(!el) return;
+      var r = el.getBoundingClientRect();
+      var px = (e.clientX - r.left)/r.width, py = (e.clientY - r.top)/r.height;
+      el.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+      el.style.setProperty('--my',(py*100).toFixed(1)+'%');
+      if(cls==='card' && !reduce && px>=0 && px<=1 && py>=0 && py<=1){
+        var rx = (0.5-py)*7, ry = (px-0.5)*7;
+        el.style.transform = 'perspective(800px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) translateY(-4px)';
+      }
+    });
+  }, {passive:true});
+  document.addEventListener('pointerout', function(e){
+    var el = e.target.closest && e.target.closest('.card');
+    if(el && !el.contains(e.relatedTarget)) el.style.transform='';
+  });
+  if(!reduce && glow){
+    (function follow(){
+      cx += (gx-cx)*0.14; cy += (gy-cy)*0.14;
+      glow.style.transform = 'translate('+(cx-260)+'px,'+(cy-260)+'px)';
+      requestAnimationFrame(follow);
+    })();
+  }
+
+  /* ---------- 围棋棋盘绘制 ---------- */
+  function boardSVG(svg, stones, last){
+    var N=9, step=10, pad=8;
+    var s='<rect x="0" y="0" width="100" height="100" rx="4" fill="#e0b175"/>';
+    // 木纹
+    for(var k=0;k<6;k++) s+='<line x1="0" y1="'+(12+k*15)+'" x2="100" y2="'+(11+k*15)+'" stroke="#b98a4e" stroke-width=".4" opacity=".5"/>';
+    var a=pad, b=pad+step*(N-1);
+    for(var i=0;i<N;i++){
+      var p=pad+step*i;
+      s+='<line x1="'+p+'" y1="'+a+'" x2="'+p+'" y2="'+b+'" stroke="#4a3418" stroke-width=".6"/>';
+      s+='<line x1="'+a+'" y1="'+p+'" x2="'+b+'" y2="'+p+'" stroke="#4a3418" stroke-width=".6"/>';
+    }
+    [[2,2],[6,2],[2,6],[6,6],[4,4]].forEach(function(pt){
+      s+='<circle cx="'+(pad+step*pt[0])+'" cy="'+(pad+step*pt[1])+'" r="1.3" fill="#4a3418"/>';
+    });
+    stones.forEach(function(st,idx){
+      var x=pad+step*st.x, y=pad+step*st.y, black=st.c===1;
+      var grad=black?'#050505':'#fdfdfd', hi=black?'#6d6d6d':'#ffffff';
+      s+='<circle class="stone" style="animation-delay:'+(idx*45)+'ms" cx="'+x+'" cy="'+y+'" r="4.4" fill="url(#g'+(black?'b':'w')+')"/>';
+      s+='<circle cx="'+(x-1.1)+'" cy="'+(y-1.2)+'" r="1.1" fill="'+hi+'" opacity="'+(black?'.28':'.9')+'"/>';
+      if(last && last.x===st.x && last.y===st.y)
+        s+='<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="none" stroke="'+(black?'#e8634a':'#b8482f')+'" stroke-width=".9"/>';
+    });
+    var defs='<defs>'+
+      '<radialGradient id="gb" cx="34%" cy="28%"><stop offset="0" stop-color="#6d6d6d"/><stop offset="1" stop-color="#050505"/></radialGradient>'+
+      '<radialGradient id="gw" cx="34%" cy="28%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c4c4c4"/></radialGradient>'+
+      '</defs>';
+    svg.innerHTML=defs+s;
+  }
+
+  var hero=document.getElementById('heroBoard');
+  var heroStones=[{x:2,y:2,c:1},{x:6,y:2,c:1},{x:4,y:4,c:-1},{x:2,y:6,c:-1},{x:6,y:6,c:1},{x:3,y:3,c:-1}];
+  if(hero) boardSVG(hero, heroStones, {x:3,y:3});
+
+  /* ---------- 定式切换 ---------- */
+  var JOKES={
+    star:{name:'星位小飞挂 · 常见攻防',
+      desc:'黑先占星位（角部要点，速度快、外向发展），白于小飞位挂角限制黑扩张；黑小飞守角扎实，白向边路拆二获得根据地。这是业余对局中出现频率最高的开局骨架之一。',
+      moves:'1. 黑 → 星位　2. 白 → 小飞挂　3. 黑 → 小飞守　4. 白 → 拆二',
+      stones:[{x:2,y:2,c:1},{x:3,y:1,c:-1},{x:2,y:3,c:1},{x:4,y:1,c:-1},{x:6,y:2,c:1},{x:5,y:3,c:-1}],last:{x:5,y:3}},
+    komoku:{name:'小目一间夹 · 重视实地',
+      desc:'小目偏重实地，一手守角一手挂角效率高。白挂角后，黑用一间夹积极进攻，逼白向中央逃出，黑借机在外侧形成厚势——典型的"取势"思路。',
+      moves:'1. 黑 → 小目　2. 白 → 挂角　3. 黑 → 一间夹　4. 白 → 点三三',
+      stones:[{x:2,y:3,c:1},{x:4,y:3,c:-1},{x:3,y:2,c:1},{x:2,y:1,c:-1},{x:6,y:2,c:1},{x:5,y:4,c:-1}],last:{x:5,y:4}},
+    china:{name:'中国流 · 快速布局',
+      desc:'黑以两个星位搭配边路高拆，形成向中央辐射的阵势，强调速度与全局平衡，是中国棋手在 1980 年代首创并风行的布局体系，至今仍是主流。',
+      moves:'1. 黑 → 星位　2. 白 → 星位　3. 黑 → 边路高拆　4. 白 → 挂角',
+      stones:[{x:2,y:2,c:1},{x:6,y:2,c:-1},{x:4,y:5,c:1},{x:3,y:1,c:-1},{x:6,y:6,c:1},{x:5,y:3,c:-1}],last:{x:5,y:3}},
+    sanren:{name:'三连星 · 取势作战',
+      desc:'黑连续占据同一边三个星位，构筑大规模立体阵势，把棋局引向中央作战。白通常深入或浅消，黑以厚势为背景发动攻击——武宫正树"宇宙流"的基础。',
+      moves:'1. 黑 → 星位　2. 白 → 小目　3. 黑 → 星位　4. 白 → 挂角　5. 黑 → 星位',
+      stones:[{x:2,y:2,c:1},{x:6,y:2,c:1},{x:4,y:2,c:1},{x:3,y:1,c:-1},{x:7,y:3,c:-1},{x:2,y:5,c:-1}],last:{x:2,y:5}}
+  };
+  var jb=document.getElementById('josekiBoard');
+  function showJoseki(k){
+    var d=JOKES[k]; if(!d||!jb) return;
+    boardSVG(jb,d.stones,d.last);
+    document.getElementById('jName').textContent=d.name;
+    document.getElementById('jDesc').textContent=d.desc;
+    document.getElementById('jMoves').textContent=d.moves;
+  }
+  document.querySelectorAll('.joseki-tab').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.joseki-tab').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');
+      showJoseki(btn.getAttribute('data-j'));
+    });
+  });
+  if(jb) showJoseki('star');
+
+  /* Hero 棋盘点击：切换几手演示 */
+  var heroSeq=[{x:2,y:2,c:1},{x:3,y:3,c:-1},{x:6,y:2,c:1},{x:5,y:3,c:-1},{x:4,y:4,c:1},{x:2,y:6,c:-1},{x:6,y:6,c:1},{x:3,y:6,c:-1}];
+  var heroStep=heroStones.length;
+  if(hero) hero.addEventListener('click',function(){
+    if(heroStep>=heroSeq.length){ heroStep=heroStones.length; }
+    var st=heroSeq[heroStep++];
+    heroStones.push(st);
+    boardSVG(hero,heroStones,st);
+    document.getElementById('heroCap').textContent='已演示 '+heroStones.length+' 手 · 继续点击落子';
+  });
+
+  /* ---------- 滚动渐显 + 数字滚动 ---------- */
+  var revealEls=document.querySelectorAll('section, .win-card, .metric, .joseki-box');
+  if('IntersectionObserver' in window && !reduce){
+    var ro=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        en.target.classList.add('in');
+        en.target.querySelectorAll('.num.count').forEach(countUp);
+        ro.unobserve(en.target);
+      });
+    },{threshold:0.15});
+    revealEls.forEach(function(el){el.classList.add('reveal');ro.observe(el);});
+  }
+  function countUp(el){
+    if(el.dataset.done) return; el.dataset.done='1';
+    var to=parseFloat(el.dataset.to), dec=parseInt(el.dataset.dec||'0',10), suf=el.dataset.suffix||'';
+    if(!isFinite(to)){el.textContent=to+suf;return;}
+    if(reduce){el.textContent=to.toFixed(dec)+suf;return;}
+    var t0=performance.now(), dur=1000;
+    (function step(t){
+      var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=(to*e).toFixed(dec)+suf;
+      if(p<1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* 胜率条从 0 展开 */
+  var bars=document.querySelectorAll('.bar i');
+  bars.forEach(function(b){b.dataset.w=b.style.width;b.style.width='0';b.style.transition='width 1s cubic-bezier(.2,.8,.3,1)';});
+  if('IntersectionObserver' in window && !reduce){
+    var bo=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        en.target.querySelectorAll('.bar i').forEach(function(b,i){
+          setTimeout(function(){b.style.width=b.dataset.w;},120*i);
+        });
+        bo.unobserve(en.target);
+      });
+    },{threshold:0.4});
+    document.querySelectorAll('.win-card').forEach(function(c){bo.observe(c);});
+  } else {
+    bars.forEach(function(b){b.style.width=b.dataset.w;});
+  }
+
+  /* ---------- 导航高亮 + 返回顶部 ---------- */
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  var navs=[].slice.call(document.querySelectorAll('.nav-links a'));
+  if('IntersectionObserver' in window){
+    var no=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          navs.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id);});
+        }
+      });
+    },{rootMargin:'-40% 0px -55% 0px'});
+    secs.forEach(function(s){no.observe(s);});
+  }
+  var bt=document.getElementById('backTop');
+  document.addEventListener('scroll',function(){
+    if(bt) bt.classList.toggle('show', window.scrollY>500);
+  },{passive:true});
+  if(bt) bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+})();
+</script>
 </body>
 </html>
