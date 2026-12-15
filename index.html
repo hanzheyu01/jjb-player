@@ -92,6 +92,33 @@
   .node p{font-size:12px;color:var(--sub)}
   .arrow{align-self:center;color:var(--gold);font-size:20px;opacity:.6}
 
+  /* 架构图 */
+  .arch-wrap{background:linear-gradient(180deg,rgba(18,21,32,.7),rgba(12,14,22,.5));border:1px solid var(--line);
+    border-radius:16px;padding:8px;overflow-x:auto;box-shadow:0 12px 34px rgba(0,0,0,.32)}
+  .arch-svg{width:100%;min-width:760px;height:auto;display:block}
+  .arch-svg text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+
+  /* 胜率图表 */
+  .win-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .win-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    box-shadow:0 8px 28px rgba(0,0,0,.28);transition:.2s}
+  .win-card:hover{border-color:rgba(95,185,142,.55)}
+  .win-card h3{font-size:16px;color:var(--gold2);margin-bottom:2px}
+  .win-card .vs{font-size:12px;color:var(--sub);margin-bottom:14px}
+  .win-big{font-size:46px;font-weight:800;color:var(--jade);line-height:1}
+  .win-big small{font-size:14px;color:var(--sub);font-weight:400;margin-left:10px}
+  .bar{height:16px;border-radius:99px;overflow:hidden;display:flex;margin:16px 0 8px;background:rgba(255,255,255,.05)}
+  .bar i{display:block;height:100%}
+  .bar .bwin{background:linear-gradient(90deg,#3f8f68,#6fd0a0)}
+  .bar .blose{background:linear-gradient(90deg,#b8482f,#e8634a)}
+  .bar-lab{display:flex;justify-content:space-between;font-size:11px;color:var(--sub)}
+  .bar-lab b{color:var(--jade)}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:22px}
+  .metric{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+  .metric .mv{font-size:23px;font-weight:800;color:var(--gold2)}
+  .metric .mk{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
+  .sub-h{font-size:15px;color:var(--gold2);margin:28px 0 12px;letter-spacing:1px}
+
   /* 表格 */
   table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;
     border:1px solid var(--line);font-size:13px}
@@ -159,7 +186,7 @@
       <div class="stat"><div class="num">19</div><div class="lab">标准棋盘路数</div></div>
       <div class="stat"><div class="num">200</div><div class="lab">KataGo 搜索/手</div></div>
       <div class="stat"><div class="num">75%</div><div class="lab">引擎升级对局胜率</div></div>
-      <div class="stat"><div class="num">33万+</div><div class="lab">职业棋谱样本</div></div>
+      <div class="stat"><div class="num">9.9万+</div><div class="lab">职业 / 业余棋谱样本</div></div>
     </div>
   </section>
 
@@ -167,30 +194,161 @@
     <div class="sec-tag">ARCHITECTURE / 技术架构</div>
     <h2>一步棋是怎么算出来的</h2>
     <p class="sec-desc">前端负责交互与棋盘渲染，后端把多层信号融合成一个着法：强手档由 KataGo 主导，其余档位由策略网络 + 目数搜索 + 战术模块协同。</p>
-    <div class="flow">
-      <div class="node"><div class="n-ico">🖱️</div><h4>前端棋盘</h4><p>落子 / 劫 / 数子 / 复盘交互</p></div>
-      <div class="arrow">→</div>
-      <div class="node"><div class="n-ico">🌐</div><h4>API 服务</h4><p>Flask + PyTorch CPU</p></div>
-      <div class="arrow">→</div>
-      <div class="node"><div class="n-ico">🧩</div><h4>选点融合</h4><p>策略先验 + 目数 + 战术 + 守卫</p></div>
-      <div class="arrow">→</div>
-      <div class="node"><div class="n-ico">♟️</div><h4>KataGo / 网络</h4><p>强手深度搜索 + 自主学习</p></div>
+    <div class="arch-wrap">
+      <svg class="arch-svg" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="系统架构图：从前端棋盘到 AI 决策再到自主学习分层">
+        <defs>
+          <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b968"/><stop offset="1" stop-color="#a9742e"/></linearGradient>
+          <linearGradient id="aj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb98e"/><stop offset="1" stop-color="#2e7a58"/></linearGradient>
+          <linearGradient id="ab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f9fd8"/><stop offset="1" stop-color="#3d6396"/></linearGradient>
+          <linearGradient id="ap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b08ad6"/><stop offset="1" stop-color="#6f4f9e"/></linearGradient>
+          <marker id="arw" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e6b968"/></marker>
+          <style>
+            .tt{font-size:15px;font-weight:700;fill:#f7dca4}
+            .ts{font-size:11.5px;fill:#9a9fb5}
+            .tn{font-size:12.5px;fill:#eef0f8;font-weight:600}
+            .bx{fill:#1a1e2b;stroke:#2e3247;stroke-width:1.2}
+            .bx2{fill:#141824;stroke:#2e3247;stroke-width:1.2}
+          </style>
+        </defs>
+
+        <!-- 层标题带 -->
+        <text x="20" y="30" class="ts" fill="#5fb98e">CLIENT</text>
+        <text x="20" y="128" class="ts" fill="#6f9fd8">ACCESS</text>
+        <text x="20" y="236" class="ts" fill="#b08ad6">SERVICE</text>
+        <text x="20" y="352" class="ts" fill="#e6b968">DECISION</text>
+        <text x="20" y="520" class="ts" fill="#5fb98e">LEARNING</text>
+
+        <!-- 客户端层 -->
+        <rect x="110" y="10" width="870" height="82" rx="14" class="bx"/>
+        <rect x="110" y="10" width="6" height="82" rx="3" fill="url(#ab)"/>
+        <text x="134" y="46" font-size="26">🖱️</text>
+        <text x="176" y="42" class="tt">客户端 · game.html</text>
+        <text x="176" y="66" class="ts">19 路棋盘渲染 · 打劫禁手判定 · 手动数子 · 形势判断 · AI 复盘 · 2–9 子让子</text>
+        <rect x="846" y="30" width="118" height="30" rx="15" fill="#1b2a3d" stroke="#3d6396"/>
+        <text x="905" y="49" font-size="11" fill="#8fb6e6" text-anchor="middle">GitHub Pages</text>
+
+        <line x1="545" y1="92" x2="545" y2="112" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+        <text x="560" y="107" class="ts" font-size="10.5">HTTPS · sharecode 鉴权</text>
+
+        <!-- 接入层 -->
+        <rect x="150" y="114" width="790" height="78" rx="14" class="bx"/>
+        <rect x="150" y="114" width="6" height="78" rx="3" fill="url(#ap)"/>
+        <text x="174" y="150" font-size="26">🌐</text>
+        <text x="216" y="146" class="tt" fill="#c9a8ec">接入 · WorkBuddy 线上后端</text>
+        <text x="216" y="170" class="ts">RESTful API · 鉴权与限流 · 静态页与算力服务分离部署</text>
+        <rect x="792" y="134" width="132" height="30" rx="15" fill="#2a2340" stroke="#6f4f9e"/>
+        <text x="858" y="153" font-size="11" fill="#c9a8ec" text-anchor="middle">CPU 推理服务</text>
+
+        <line x1="545" y1="192" x2="545" y2="212" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+
+        <!-- 服务层 -->
+        <rect x="110" y="214" width="870" height="92" rx="14" class="bx"/>
+        <rect x="110" y="214" width="6" height="92" rx="3" fill="url(#ap)"/>
+        <text x="134" y="252" font-size="26">⚙️</text>
+        <text x="176" y="248" class="tt" fill="#c9a8ec">服务层 · Flask server.py</text>
+        <text x="176" y="272" class="ts">统一编排落子、数目、状态、训练与健康检查</text>
+        <g font-size="11.5" fill="#d8c8ec">
+          <rect x="590" y="230" width="88" height="26" rx="7" class="bx2"/><text x="634" y="247" text-anchor="middle">/move</text>
+          <rect x="686" y="230" width="88" height="26" rx="7" class="bx2"/><text x="730" y="247" text-anchor="middle">/score</text>
+          <rect x="782" y="230" width="88" height="26" rx="7" class="bx2"/><text x="826" y="247" text-anchor="middle">/status</text>
+          <rect x="590" y="264" width="88" height="26" rx="7" class="bx2"/><text x="634" y="281" text-anchor="middle">/train</text>
+          <rect x="686" y="264" width="88" height="26" rx="7" class="bx2"/><text x="730" y="281" text-anchor="middle">/health</text>
+          <rect x="782" y="264" width="88" height="26" rx="7" class="bx2"/><text x="826" y="281" text-anchor="middle">/复盘</text>
+        </g>
+
+        <line x1="545" y1="306" x2="545" y2="326" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+
+        <!-- 决策层 -->
+        <rect x="90" y="328" width="890" height="172" rx="16" fill="#121a18" stroke="#3f8f68" stroke-width="1.4"/>
+        <rect x="90" y="328" width="6" height="172" rx="3" fill="url(#aj)"/>
+        <text x="114" y="356" class="tt" fill="#8fe0b8">AI 决策融合 · 每手棋如何诞生</text>
+
+        <!-- KataGo 强手分支 -->
+        <rect x="114" y="372" width="420" height="112" rx="12" fill="#161d2b" stroke="#8a6a2e" stroke-width="1.3"/>
+        <rect x="114" y="372" width="5" height="112" rx="2.5" fill="url(#ag)"/>
+        <text x="132" y="398" font-size="18">♟️</text>
+        <text x="160" y="397" class="tn" fill="#f7dca4">强手档 · KataGo 深度搜索</text>
+        <text x="132" y="421" class="ts">b10c128 网络 · 200 visits · 单线程 genmove</text>
+        <text x="132" y="441" class="ts">🛡️ 对杀守卫二次校正：濒危块救援 / 可提子兼顾</text>
+        <text x="132" y="461" class="ts">救不活则尊重弃子，避免脱先跑到大场</text>
+        <text x="132" y="477" class="ts" fill="#7a7f96" font-size="10.5">≈ 8–18 秒 / 手（线上实测）</text>
+
+        <!-- 自研档分支 -->
+        <rect x="548" y="372" width="416" height="112" rx="12" fill="#161d2b" stroke="#3f8f68" stroke-width="1.3"/>
+        <rect x="548" y="372" width="5" height="112" rx="2.5" fill="url(#aj)"/>
+        <text x="566" y="398" font-size="18">🧩</text>
+        <text x="594" y="397" class="tn" fill="#8fe0b8">常规档 · 多模块协同</text>
+        <g font-size="11" fill="#dfeae4">
+          <rect x="566" y="410" width="120" height="26" rx="7" class="bx2"/><text x="626" y="427" text-anchor="middle">策略网络先验</text>
+          <rect x="694" y="410" width="120" height="26" rx="7" class="bx2"/><text x="754" y="427" text-anchor="middle">目数网络</text>
+          <rect x="822" y="410" width="126" height="26" rx="7" class="bx2"/><text x="885" y="427" text-anchor="middle">价值判断</text>
+          <rect x="566" y="444" width="120" height="26" rx="7" class="bx2"/><text x="626" y="461" text-anchor="middle">大局观</text>
+          <rect x="694" y="444" width="120" height="26" rx="7" class="bx2"/><text x="754" y="461" text-anchor="middle">深算搜索</text>
+          <rect x="822" y="444" width="126" height="26" rx="7" class="bx2"/><text x="885" y="461" text-anchor="middle">废着过滤</text>
+        </g>
+
+        <line x1="545" y1="500" x2="545" y2="520" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+
+        <!-- 学习层 -->
+        <rect x="130" y="522" width="830" height="82" rx="14" class="bx"/>
+        <rect x="130" y="522" width="6" height="82" rx="3" fill="url(#aj)"/>
+        <text x="154" y="560" font-size="26">📚</text>
+        <text x="196" y="556" class="tt" fill="#8fe0b8">数据与持续学习</text>
+        <text x="196" y="580" class="ts">9.9 万职业 / 业余棋谱 · 5,944 开局定式 · 自我对弈与 SGF 复盘 · 增量训练（epoch 12）</text>
+        <path d="M945 560 q40 0 40 -230" fill="none" stroke="#5fb98e" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arw)"/>
+        <text x="978" y="400" class="ts" font-size="10.5" fill="#5fb98e" transform="rotate(90 978 400)">反馈进网络</text>
+      </svg>
     </div>
-    <p class="sec-desc" style="margin-top:22px">主要模块：<code>server.py</code> 统一接口 · <code>engine.py</code> 落子与劫规则 · <code>katago_bridge.py</code> 引擎桥接 · <code>fight_guard.py</code> 对杀守卫 · <code>scoring.py</code> 中国规则数子 · <code>quality.py</code> 废着过滤 · <code>global_sense.py</code> 大局观 · <code>search.py</code> 深算。</p>
+    <p class="sec-desc" style="margin-top:20px">主要模块：<code>server.py</code> 统一接口 · <code>engine.py</code> 落子与劫规则 · <code>katago_bridge.py</code> 引擎桥接 · <code>fight_guard.py</code> 对杀守卫 · <code>scoring.py</code> 中国规则数子 · <code>quality.py</code> 废着过滤 · <code>global_sense.py</code> 大局观 · <code>search.py</code> 深算。</p>
   </section>
 
   <section id="eval">
     <div class="sec-tag">EVALUATION / 棋力验证</div>
-    <h2>A/B 对局结果</h2>
-    <p class="sec-desc">确定性自对弈，中国规则数子，双方各执黑白。升级 KataGo 引擎后，对旧强手版取得 3 胜 1 负；加入对杀守卫后同样 3 胜 1 负，且未削弱棋力。</p>
+    <h2>棋力提升，用对局说话</h2>
+    <p class="sec-desc">确定性自对弈，中国规则数子，双方各执黑白交替执子以消除先后手偏差。每一轮升级都与上一版本正面交手四局，胜率与胜负目数如下（数据来自本地对局日志）。</p>
+
+    <div class="win-grid">
+      <div class="win-card">
+        <h3>① 接入 KataGo 职业引擎</h3>
+        <div class="vs">KataGo b10c128 · 200 visits　vs　旧强手（价值搜索 + 深算）</div>
+        <div class="win-big">75%<small>3 胜 1 负 · 4 局</small></div>
+        <div class="bar"><i class="bwin" style="width:75%"></i><i class="blose" style="width:25%"></i></div>
+        <div class="bar-lab"><span><b>KataGo 胜 3</b></span><span>旧版胜 1</span></div>
+      </div>
+      <div class="win-card">
+        <h3>② 加入对杀守卫</h3>
+        <div class="vs">带守卫 KataGo　vs　无守卫 KataGo（相同算力）</div>
+        <div class="win-big">75%<small>3 胜 1 负 · 4 局</small></div>
+        <div class="bar"><i class="bwin" style="width:75%"></i><i class="blose" style="width:25%"></i></div>
+        <div class="bar-lab"><span><b>守卫版胜 3</b></span><span>无守卫胜 1</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">逐局胜负明细</h3>
     <table>
-      <thead><tr><th>验证项</th><th>对手</th><th>结果</th><th>结论</th></tr></thead>
+      <thead><tr><th>轮次</th><th>对局</th><th>执棋</th><th>手数</th><th>结果</th><th>胜方</th></tr></thead>
       <tbody>
-        <tr><td>KataGo 引擎升级</td><td>旧强手（价值搜索+深算）</td><td><span class="win">3 胜 1 负（75%）</span></td><td>棋力显著提升</td></tr>
-        <tr><td>对杀守卫</td><td>无守卫版 KataGo</td><td><span class="win">3 胜 1 负（75%）</span></td><td>帮忙不添乱</td></tr>
-        <tr><td>单手耗时（线上实测）</td><td>b10c128 · 200 visits</td><td>约 8.4 秒（开局）</td><td>在 90 秒超时内安全</td></tr>
+        <tr><td>引擎升级</td><td>第 1 局</td><td>黑</td><td>105</td><td>黑胜 10 目</td><td><span class="win">KataGo</span></td></tr>
+        <tr><td>引擎升级</td><td>第 2 局</td><td>白</td><td>147</td><td>白胜 28 目</td><td><span class="win">KataGo</span></td></tr>
+        <tr><td>引擎升级</td><td>第 3 局</td><td>黑</td><td>150</td><td>白胜 0 目</td><td><span class="lose">旧版 V12</span></td></tr>
+        <tr><td>引擎升级</td><td>第 4 局</td><td>白</td><td>150</td><td>白胜 36 目</td><td><span class="win">KataGo</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 1 局</td><td>黑</td><td>160</td><td>白胜 16 目</td><td><span class="lose">无守卫</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 2 局</td><td>白</td><td>160</td><td>白胜 14 目</td><td><span class="win">守卫版</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 3 局</td><td>黑</td><td>160</td><td>黑胜 20 目</td><td><span class="win">守卫版</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 4 局</td><td>白</td><td>160</td><td>白胜 2 目</td><td><span class="win">守卫版</span></td></tr>
       </tbody>
     </table>
+
+    <h3 class="sub-h">线上模型实时指标</h3>
+    <div class="metric-grid">
+      <div class="metric"><div class="mv">42.0%</div><div class="mk">落子预测 top-1 命中率</div></div>
+      <div class="metric"><div class="mv">61.4%</div><div class="mk">胜负预测准确率</div></div>
+      <div class="metric"><div class="mv">11.18</div><div class="mk">数目平均误差（目）</div></div>
+      <div class="metric"><div class="mv">epoch 12</div><div class="mk">已训练轮次</div></div>
+      <div class="metric"><div class="mv">7</div><div class="mk">自我对弈局数</div></div>
+      <div class="metric"><div class="mv">9.9 万</div><div class="mk">棋谱学习样本</div></div>
+    </div>
+    <p class="sec-desc" style="margin-top:16px;font-size:12px">注：对局胜率来自 4 局小样本自对弈，用于验证升级方向，不代表大规模统计显著性；线上指标可通过 <code>/status</code> 接口实时查询。</p>
   </section>
 
   <section id="run">
