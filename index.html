@@ -3,212 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="一个接入 KataGo 职业引擎、可持续自主学习的 19 路围棋 AI 对弈平台。">
-<title>AI 围棋棋手 · 项目介绍</title>
+<meta name="description" content="一个会下 19 路围棋、能复盘数子、还会自己变强的 AI 对弈网页。接入 KataGo 职业引擎。">
+<title>AI 围棋棋手 · 会下棋、会学习的对手</title>
 <style>
   :root{
-    --bg:#0b0c12; --panel:rgba(24,27,39,.72); --line:#2e3247;
-    --gold:#e6b968; --gold2:#f7dca4; --jade:#5fb98e; --accent:#e8634a;
-    --txt:#eef0f8; --sub:#9a9fb5;
+    --paper:#ffffff; --bg:#f6f3ec; --ink:#252b38; --ink2:#596273; --muted:#8b93a3;
+    --line:#e6e0d3; --red:#c8452f; --red2:#a8341f; --gold:#b2863c; --jade:#2f9569;
+    --wood1:#e8c592; --wood2:#c19256;
+    --shadow:0 10px 28px rgba(80,60,30,.07),0 2px 7px rgba(80,60,30,.04);
+    --shadow-h:0 18px 42px rgba(120,80,30,.14);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     background:
-      radial-gradient(1000px 600px at 12% -8%, rgba(230,185,104,.14), transparent 55%),
-      radial-gradient(900px 600px at 92% 6%, rgba(95,150,200,.12), transparent 52%),
-      radial-gradient(760px 520px at 50% 108%, rgba(95,185,142,.09), transparent 60%),
+      radial-gradient(900px 520px at 8% -6%, rgba(178,134,60,.10), transparent 55%),
+      radial-gradient(880px 560px at 94% 4%, rgba(47,149,105,.08), transparent 52%),
+      radial-gradient(760px 520px at 50% 108%, rgba(200,69,47,.055), transparent 60%),
       var(--bg);
-    color:var(--txt);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    line-height:1.7;min-height:100vh;overflow-x:hidden;
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    line-height:1.78;min-height:100vh;overflow-x:hidden;
   }
   body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:linear-gradient(rgba(255,255,255,.014) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.014) 1px,transparent 1px);
-    background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 80%)}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+    background-image:linear-gradient(rgba(120,100,60,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,100,60,.028) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 78%)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+
+  /* 鼠标追光 */
+  #cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(200,69,47,.09) 0%,rgba(178,134,60,.06) 36%,transparent 70%);
+    pointer-events:none;z-index:0;will-change:transform}
 
   /* 顶栏 */
-  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;
-    border-bottom:1px solid rgba(255,255,255,.06)}
-  .brand{font-weight:800;letter-spacing:3px;font-size:18px;
-    background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--sub);-webkit-text-fill-color:var(--sub);font-weight:400;margin-top:2px}
-  .nav-links{display:flex;gap:22px;font-size:13px;color:var(--sub)}
-  .nav-links a{color:var(--sub);text-decoration:none;transition:.2s}
-  .nav-links a:hover{color:var(--gold2)}
-  .btn-sm{border:1px solid var(--gold);color:var(--gold2);background:rgba(230,185,104,.08);
-    padding:7px 16px;border-radius:9px;text-decoration:none;font-size:13px;transition:.2s}
-  .btn-sm:hover{background:rgba(230,185,104,.18)}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;letter-spacing:1px;font-size:19px;color:var(--ink);display:flex;align-items:center;gap:10px}
+  .brand .seal{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;
+    background:var(--red);color:#fff;border-radius:8px;font-size:16px;font-weight:800;
+    box-shadow:0 4px 12px rgba(200,69,47,.28)}
+  .brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:400;margin-top:1px}
+  .nav-links{display:flex;gap:22px;font-size:14px}
+  .nav-links a{color:var(--ink2);text-decoration:none;transition:.2s}
+  .nav-links a:hover,.nav-links a.active{color:var(--red)}
+  .btn-sm{border:1px solid var(--red);color:var(--red);background:transparent;
+    padding:8px 18px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:600;transition:.2s;white-space:nowrap}
+  .btn-sm:hover{background:var(--red);color:#fff}
 
   /* Hero */
-  .hero{text-align:center;padding:76px 0 54px;position:relative}
-  .hero .go-mark{font-size:60px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
-  .hero h1{font-size:clamp(34px,6vw,60px);letter-spacing:10px;font-weight:800;
-    background:linear-gradient(180deg,var(--gold2),var(--gold) 58%,#b17f38);
-    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 30px rgba(230,185,104,.15)}
-  .hero .tag{font-size:clamp(14px,2.4vw,18px);color:var(--sub);letter-spacing:3px;margin-top:14px}
-  .hero .desc{max-width:680px;margin:22px auto 0;color:var(--sub);font-size:15px;line-height:1.9}
-  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-  .btn{border-radius:12px;padding:14px 30px;font-size:16px;font-weight:600;text-decoration:none;
-    transition:.2s;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-  .btn-main{background:linear-gradient(135deg,#a9742e,#d19a45);color:#fff;border:1px solid var(--gold);
-    box-shadow:0 8px 26px rgba(209,154,69,.3),inset 0 1px 0 rgba(255,255,255,.25)}
-  .btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(209,154,69,.45)}
-  .btn-ghost{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--txt)}
-  .btn-ghost:hover{border-color:var(--jade);color:var(--jade)}
-  .status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:26px;font-size:12px;color:var(--sub);
-    border:1px solid var(--line);border-radius:999px;padding:6px 16px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--jade);box-shadow:0 0 10px var(--jade)}
+  .hero{padding:68px 0 46px}
+  .hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:center}
+  .hero .eyebrow{font-size:12px;letter-spacing:3px;color:var(--red);font-weight:700;margin-bottom:12px}
+  .hero h1{font-size:clamp(32px,5.2vw,52px);line-height:1.22;letter-spacing:.5px;font-weight:800;color:#1d2331}
+  .hero h1 em{font-style:normal;color:var(--red)}
+  .hero .lead{font-size:clamp(15px,2vw,17px);color:var(--ink2);margin-top:18px;line-height:1.9;max-width:560px}
+  .hero .tag{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:#8a6526;
+    background:rgba(178,134,60,.09);border:1px solid rgba(178,134,60,.24);padding:7px 15px;border-radius:99px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .btn{border-radius:12px;padding:14px 30px;font-size:15px;font-weight:700;text-decoration:none;
+    transition:.22s;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+  .btn-main{background:linear-gradient(135deg,#cc4831,#a8341f);color:#fff;border:1px solid #a8341f;
+    box-shadow:0 10px 26px rgba(168,52,31,.26),inset 0 1px 0 rgba(255,255,255,.22)}
+  .btn-main:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(168,52,31,.36)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--red);color:var(--red)}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:12.5px;color:var(--ink2);
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;box-shadow:var(--shadow)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#28a866;box-shadow:0 0 0 4px rgba(40,168,102,.15)}
+
+  /* 棋盘 */
+  .board-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
+  .board-glow{position:absolute;width:84%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,rgba(193,150,86,.28),transparent 68%);filter:blur(26px)}
+  .mini-board{position:relative;width:100%;max-width:340px;aspect-ratio:1;border-radius:16px;padding:13px;
+    background:linear-gradient(145deg,#ecc998,#bf9052);
+    box-shadow:0 26px 55px rgba(90,60,25,.26),inset 0 2px 0 rgba(255,255,255,.5),0 0 0 1px rgba(120,80,35,.28);
+    animation:boardFloat 7s ease-in-out infinite}
+  @keyframes boardFloat{0%,100%{transform:perspective(900px) rotateX(8deg) rotateY(-10deg) translateY(0)}
+    50%{transform:perspective(900px) rotateX(4deg) rotateY(-5deg) translateY(-12px)}}
+  .mini-board svg,.joseki-board svg{width:100%;height:100%;display:block;border-radius:5px}
+  .board-cap{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:11px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+    padding:5px 15px;border-radius:99px;box-shadow:0 6px 18px rgba(80,60,30,.12)}
 
   /* 通用 section */
-  section{padding:44px 0}
-  .sec-tag{font-size:12px;color:var(--jade);letter-spacing:3px;font-weight:600;text-transform:uppercase}
-  h2{font-size:clamp(22px,3.6vw,32px);letter-spacing:2px;margin:8px 0 24px;font-weight:700}
-  .sec-desc{color:var(--sub);font-size:14px;max-width:760px;margin-bottom:26px}
+  section{padding:52px 0}
+  .sec-tag{font-size:12px;color:var(--red);letter-spacing:3px;font-weight:700;text-transform:uppercase}
+  h2{font-size:clamp(24px,3.5vw,33px);letter-spacing:.5px;margin:8px 0 12px;font-weight:800;color:#1d2331}
+  .sec-desc{color:var(--ink2);font-size:15px;max-width:790px;margin-bottom:28px;line-height:1.92}
 
-  /* 特性卡片 */
+  /* 核心阐述 */
+  .core{background:linear-gradient(135deg,#fffdf8,#faf4e8);border:1px solid var(--line);
+    border-radius:20px;padding:32px 34px;box-shadow:var(--shadow)}
+  .core .big{font-size:clamp(16px,2.3vw,21px);line-height:1.95;color:#2a3040;font-weight:600}
+  .core .big b{color:var(--red)}
+  .core .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+  .core .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .core .step .n{font-size:26px}
+  .core .step h4{font-size:15px;color:#2a3040;margin:8px 0 4px}
+  .core .step p{font-size:12.5px;color:var(--ink2);line-height:1.7}
+
+  /* 卡片 */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-  .card{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);
-    border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
-    transition:.2s}
-  .card:hover{transform:translateY(-3px);border-color:rgba(230,185,104,.5)}
-  .card .ico{font-size:28px;margin-bottom:10px}
-  .card h3{font-size:16px;color:var(--gold2);margin-bottom:8px}
-  .card p{font-size:13px;color:var(--sub);line-height:1.8}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;
+    box-shadow:var(--shadow);transition:.22s;position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform}
+  .card:hover{transform:translateY(-4px);border-color:rgba(200,69,47,.4);box-shadow:var(--shadow-h)}
+  .card .ico{font-size:27px;margin-bottom:10px}
+  .card h3{font-size:16px;color:#2a3040;margin-bottom:8px}
+  .card p{font-size:13.5px;color:var(--ink2);line-height:1.82}
 
-  /* 数据条 */
+  /* 数据 */
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;text-align:center}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 10px}
-  .stat .num{font-size:30px;font-weight:800;color:var(--gold2)}
-  .stat .lab{font-size:12px;color:var(--sub);margin-top:4px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 10px;box-shadow:var(--shadow)}
+  .stat .num{font-size:30px;font-weight:800;color:var(--red)}
+  .stat .lab{font-size:12px;color:var(--ink2);margin-top:5px}
 
-  /* 架构流程 */
-  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center}
-  .node{flex:1;min-width:150px;max-width:210px;background:var(--panel);border:1px solid var(--line);
-    border-radius:14px;padding:18px 14px;text-align:center}
-  .node .n-ico{font-size:24px}
-  .node h4{font-size:14px;color:var(--gold2);margin:8px 0 4px}
-  .node p{font-size:12px;color:var(--sub)}
-  .arrow{align-self:center;color:var(--gold);font-size:20px;opacity:.6}
+  /* 胜率 */
+  .win-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .win-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;
+    box-shadow:var(--shadow);transition:.2s;position:relative}
+  .win-card:hover{border-color:rgba(47,149,105,.5)}
+  .win-card h3{font-size:16px;color:#2a3040;margin-bottom:3px}
+  .win-card .vs{font-size:12.5px;color:var(--ink2);margin-bottom:14px}
+  .win-big{font-size:46px;font-weight:800;color:var(--jade);line-height:1}
+  .win-big small{font-size:14px;color:var(--ink2);font-weight:400;margin-left:10px}
+  .bar{height:14px;border-radius:99px;overflow:hidden;display:flex;margin:16px 0 8px;background:#eef0f2}
+  .bar i{display:block;height:100%}
+  .bar .bwin{background:linear-gradient(90deg,#2f9569,#5cc295)}
+  .bar .blose{background:linear-gradient(90deg,#d8735e,#e8a08f)}
+  .bar-lab{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
+  .bar-lab b{color:var(--jade)}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:20px}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;box-shadow:var(--shadow)}
+  .metric .mv{font-size:22px;font-weight:800;color:var(--gold)}
+  .metric .mk{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.5}
+  .sub-h{font-size:15px;color:#2a3040;margin:28px 0 12px;letter-spacing:.5px}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:#2a3040;font-weight:700;background:#faf6ee}
+  td{color:var(--ink2)}
+  .win{color:var(--jade);font-weight:700}
+  .lose{color:var(--red)}
 
   /* 架构图 */
-  .arch-wrap{background:linear-gradient(180deg,rgba(18,21,32,.7),rgba(12,14,22,.5));border:1px solid var(--line);
-    border-radius:16px;padding:8px;overflow-x:auto;box-shadow:0 12px 34px rgba(0,0,0,.32)}
+  .arch-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;overflow-x:auto;box-shadow:var(--shadow)}
   .arch-svg{width:100%;min-width:760px;height:auto;display:block}
   .arch-svg text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 
-  /* 胜率图表 */
-  .win-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-  .win-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
-    box-shadow:0 8px 28px rgba(0,0,0,.28);transition:.2s}
-  .win-card:hover{border-color:rgba(95,185,142,.55)}
-  .win-card h3{font-size:16px;color:var(--gold2);margin-bottom:2px}
-  .win-card .vs{font-size:12px;color:var(--sub);margin-bottom:14px}
-  .win-big{font-size:46px;font-weight:800;color:var(--jade);line-height:1}
-  .win-big small{font-size:14px;color:var(--sub);font-weight:400;margin-left:10px}
-  .bar{height:16px;border-radius:99px;overflow:hidden;display:flex;margin:16px 0 8px;background:rgba(255,255,255,.05)}
-  .bar i{display:block;height:100%}
-  .bar .bwin{background:linear-gradient(90deg,#3f8f68,#6fd0a0)}
-  .bar .blose{background:linear-gradient(90deg,#b8482f,#e8634a)}
-  .bar-lab{display:flex;justify-content:space-between;font-size:11px;color:var(--sub)}
-  .bar-lab b{color:var(--jade)}
-  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:22px}
-  .metric{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
-  .metric .mv{font-size:23px;font-weight:800;color:var(--gold2)}
-  .metric .mk{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
-  .sub-h{font-size:15px;color:var(--gold2);margin:28px 0 12px;letter-spacing:1px}
+  /* 定式互动 */
+  .joseki-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;
+    display:grid;grid-template-columns:270px 1fr;gap:28px;align-items:center;box-shadow:var(--shadow)}
+  .joseki-board{width:100%;aspect-ratio:1;border-radius:12px;padding:10px;
+    background:linear-gradient(145deg,#ecc998,#bf9052);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 26px rgba(90,60,25,.2)}
+  .joseki-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .joseki-tab{border:1px solid var(--line);background:#fff;color:var(--ink2);
+    padding:8px 15px;border-radius:9px;font-size:13px;cursor:pointer;transition:.2s}
+  .joseki-tab:hover{border-color:var(--red);color:var(--red)}
+  .joseki-tab.on{background:linear-gradient(135deg,#cc4831,#a8341f);color:#fff;border-color:#a8341f;
+    box-shadow:0 5px 16px rgba(168,52,31,.24)}
+  .joseki-name{font-size:18px;color:#2a3040;font-weight:700;margin-bottom:8px}
+  .joseki-desc{font-size:13.5px;color:var(--ink2);line-height:1.95}
+  .joseki-moves{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.85;font-family:Consolas,monospace}
 
-  /* 表格 */
-  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;
-    border:1px solid var(--line);font-size:13px}
-  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
-  th{color:var(--gold2);font-weight:600;background:rgba(230,185,104,.05)}
-  td{color:var(--sub)}
-  .win{color:var(--jade);font-weight:600}
-  .lose{color:var(--accent)}
+  code{background:rgba(178,134,60,.13);color:#8a6526;padding:2px 7px;border-radius:5px;font-size:12px}
+  pre{background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;
+    font-size:12px;line-height:1.8;color:#485166}
 
-  code{background:rgba(230,185,104,.1);color:var(--gold2);padding:2px 7px;border-radius:5px;font-size:12px}
-  pre{background:#0e1017;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;
-    font-size:12px;line-height:1.8;color:#cdd3e0}
-
-  /* 底部 CTA */
-  .final-cta{text-align:center;padding:60px 0 30px}
+  .final-cta{text-align:center;padding:62px 0 30px}
   .final-cta h2{font-size:clamp(24px,4vw,36px)}
-  footer{border-top:1px solid rgba(255,255,255,.06);padding:24px 0;text-align:center;
-    color:var(--sub);font-size:12px;margin-top:30px}
-  /* ===== 鼠标追光 ===== */
-  #cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;border-radius:50%;
-    background:radial-gradient(circle,rgba(230,185,104,.11) 0%,rgba(95,185,142,.06) 36%,transparent 70%);
-    pointer-events:none;z-index:0;will-change:transform;mix-blend-mode:screen}
-  .card,.win-card{position:relative}
+  footer{border-top:1px solid var(--line);padding:24px 0;text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
+
+  /* 交互细节 */
   .card::after,.win-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(230,185,104,.14),transparent 62%);
+    background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(200,69,47,.07),transparent 62%);
     opacity:0;transition:opacity .3s}
   .card:hover::after,.win-card:hover::after{opacity:1}
-  .card{transform-style:preserve-3d;will-change:transform}
-
-  /* Hero 两栏 + 棋盘 */
-  .hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;text-align:left}
-  .hero-inner .desc{margin:22px 0 0}
-  .hero-inner .cta{justify-content:flex-start}
-  .board-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
-  .board-glow{position:absolute;width:82%;aspect-ratio:1;border-radius:50%;
-    background:radial-gradient(circle,rgba(230,185,104,.18),transparent 68%);filter:blur(26px)}
-  .mini-board{position:relative;width:100%;max-width:350px;aspect-ratio:1;border-radius:18px;padding:13px;
-    background:linear-gradient(145deg,#e0b175,#b07c3d);
-    box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.4),0 0 0 1px rgba(0,0,0,.3);
-    animation:boardFloat 7s ease-in-out infinite}
-  @keyframes boardFloat{0%,100%{transform:perspective(900px) rotateX(9deg) rotateY(-11deg) translateY(0)}
-    50%{transform:perspective(900px) rotateX(5deg) rotateY(-6deg) translateY(-12px)}}
-  .mini-board svg,.joseki-board svg{width:100%;height:100%;display:block;border-radius:5px}
-  .board-cap{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;
-    font-size:11px;color:var(--sub);background:rgba(11,12,18,.92);border:1px solid var(--line);
-    padding:5px 15px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   .stone{animation:drop .45s cubic-bezier(.2,.9,.3,1.2) backwards}
   @keyframes drop{from{opacity:0;transform:translateY(-9px) scale(.6)}to{opacity:1;transform:none}}
-
-  /* 定式互动 */
-  .joseki-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px;
-    display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:center;
-    box-shadow:0 12px 34px rgba(0,0,0,.28)}
-  .joseki-board{width:100%;aspect-ratio:1;border-radius:12px;padding:10px;
-    background:linear-gradient(145deg,#e0b175,#b07c3d);
-    box-shadow:inset 0 2px 0 rgba(255,255,255,.32),0 12px 30px rgba(0,0,0,.42)}
-  .joseki-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-  .joseki-tab{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--sub);
-    padding:8px 15px;border-radius:9px;font-size:13px;cursor:pointer;transition:.2s}
-  .joseki-tab:hover{border-color:var(--gold);color:var(--gold2)}
-  .joseki-tab.on{background:linear-gradient(135deg,#a9742e,#d19a45);color:#fff;border-color:var(--gold);
-    box-shadow:0 5px 18px rgba(209,154,69,.3)}
-  .joseki-name{font-size:19px;color:var(--gold2);font-weight:700;margin-bottom:8px}
-  .joseki-desc{font-size:13px;color:var(--sub);line-height:1.95}
-  .joseki-moves{font-size:11px;color:#868ba1;margin-top:12px;line-height:1.85;
-    font-family:"Consolas","SFMono-Regular",monospace}
-
-  /* 滚动渐显 */
   .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
   .num.count{font-variant-numeric:tabular-nums}
-
-  /* 返回顶部 */
   #backTop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;
-    border:1px solid var(--gold);background:rgba(20,24,36,.92);color:var(--gold2);font-size:19px;
-    cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:20;backdrop-filter:blur(8px)}
+    border:1px solid var(--red);background:#fff;color:var(--red);font-size:19px;
+    cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:20;box-shadow:0 8px 22px rgba(80,60,30,.15)}
   #backTop.show{opacity:1;pointer-events:auto}
-  #backTop:hover{background:rgba(230,185,104,.2);transform:translateY(-2px)}
-  nav a.active{color:var(--gold2)!important}
+  #backTop:hover{background:var(--red);color:#fff;transform:translateY(-2px)}
 
   @media(max-width:820px){
     .hero-inner{grid-template-columns:1fr;gap:26px}
-    .hero-inner .cta{justify-content:center}
-    .hero-inner .desc{margin:22px auto 0}
     .board-stage{min-height:270px}
     .mini-board{max-width:290px}
     .joseki-box{grid-template-columns:1fr}
     .joseki-board{max-width:280px;margin:0 auto}
+    .core .steps{grid-template-columns:1fr}
   }
-  @media(max-width:700px){.nav-links{display:none}.hero{padding:52px 0 36px}}
+  @media(max-width:700px){.nav-links{display:none}.hero{padding:46px 0 32px}}
   @media(prefers-reduced-motion:reduce){
     .mini-board{animation:none;transform:none}
     .stone{animation:none}
@@ -220,13 +212,13 @@
 <div id="cursor-glow"></div>
 <div class="wrap">
   <nav>
-    <div class="brand">AI 围棋棋手<small>KATA-GO PLAYER</small></div>
+    <div class="brand"><span class="seal">棋</span><div>AI 围棋棋手<small>KATA-GO PLAYER</small></div></div>
     <div class="nav-links">
-      <a href="#features">核心能力</a>
-      <a href="#joseki">互动定式</a>
-      <a href="#arch">技术架构</a>
-      <a href="#eval">棋力验证</a>
-      <a href="#run">本地运行</a>
+      <a href="#core">一句话说明白</a>
+      <a href="#features">它能干什么</a>
+      <a href="#joseki">试试摆几手</a>
+      <a href="#arch">它怎么想的</a>
+      <a href="#eval">到底强不强</a>
     </div>
     <a class="btn-sm" href="game.html">开始对弈 →</a>
   </nav>
@@ -234,13 +226,13 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="go-mark">⚫⚪</div>
-        <h1>AI 围棋棋手</h1>
-        <div class="tag">19 路标准围棋 · KataGo 职业引擎 · 自主学习</div>
-        <p class="desc">一个能持续学习的围棋对弈平台。接入 KataGo 职业级引擎作为强手档，配合策略网络、目数评估、对杀守卫与职业棋谱学习，追求每一步都高效、像职业棋手一样思考。</p>
+        <div class="eyebrow">19 路标准围棋 · 陪练 / 复盘 / 局势判断</div>
+        <h1>会下围棋，<br>还会<em>自己变强</em>的 AI</h1>
+        <p class="lead">一个打开网页就能下棋的对手。接了职业级引擎当强手，能陪你从开局下到官子；下完还能帮你复盘、判断形势、数清目数。而且它边下边学，越下越稳。</p>
+        <div class="tag">⚫ 强手在线 · 黑先白后 · 中国规则数子</div>
         <div class="cta">
-          <a class="btn btn-main" href="game.html">⚔️ 开始对弈</a>
-          <a class="btn btn-ghost" href="#features">了解项目 ↓</a>
+          <a class="btn btn-main" href="game.html">⚔️ 立刻下一盘</a>
+          <a class="btn btn-ghost" href="#core">先看看它能干嘛 ↓</a>
         </div>
         <div class="status-pill"><span class="dot"></span> 强手引擎在线 · 支持形势判断 / 手动数棋 / AI 复盘</div>
       </div>
@@ -248,41 +240,54 @@
         <div class="board-glow"></div>
         <div class="mini-board">
           <svg id="heroBoard" viewBox="0 0 100 100" role="img" aria-label="围棋开局棋盘"></svg>
-          <div class="board-cap" id="heroCap">点击棋盘，看 AI 如何应招</div>
+          <div class="board-cap" id="heroCap">点一下棋盘，看它怎么落子</div>
         </div>
       </div>
     </div>
   </header>
 
+  <section id="core">
+    <div class="sec-tag">IN ONE SENTENCE / 一句话说明白</div>
+    <h2>它到底是个啥？</h2>
+    <div class="core">
+      <div class="big">你落一子，它会快速想三件事：<b>这手值不值？你大概率会往哪应？下完我是赚了还是亏了？</b>——然后挑最合适的一手落下去。更关键的是，每下完一盘它都会把棋谱记下来接着学，所以你越跟它下，它越不好糊弄。</div>
+      <div class="steps">
+        <div class="step"><div class="n">♟️</div><h4>会下棋</h4><p>19 路正规围棋，从定式到官子，强手档有职业级引擎撑着。</p></div>
+        <div class="step"><div class="n">📚</div><h4>会学习</h4><p>读职业和业余棋谱、自己跟自己下，把经验沉淀成棋力。</p></div>
+        <div class="step"><div class="n">🔍</div><h4>会复盘</h4><p>下完逐手点评好坏，帮你找出到底哪一手把局面下坏了。</p></div>
+      </div>
+    </div>
+  </section>
+
   <section id="features">
-    <div class="sec-tag">FEATURES / 核心能力</div>
-    <h2>它不只是会下棋</h2>
-    <p class="sec-desc">从开局定式到终局数目，覆盖一盘棋的完整链路；并且能把你下的棋、导入的职业棋谱持续吸收，不断变强。</p>
+    <div class="sec-tag">WHAT IT CAN DO / 它能干什么</div>
+    <h2>不只是陪你下，还帮你进步</h2>
+    <p class="sec-desc">从开局到终局，一盘棋里用得上的功能基本都齐了。下面这些点开就能用，不用装任何东西。</p>
     <div class="grid">
-      <div class="card"><div class="ico">🧠</div><h3>KataGo 职业引擎</h3><p>强手档接入 KataGo b10c128 网络，200 visits 搜索，约每手 8～18 秒，职业级棋力。单手实测 3～8 秒，棋力与速度平衡。</p></div>
-      <div class="card"><div class="ico">🗡️</div><h3>对杀守卫</h3><p>当 KataGo 在多气贴身对杀中低估生死、想脱先占大场时，守卫会把它拉回应提/救援的急所；救不活的棋则尊重弃子判断。</p></div>
-      <div class="card"><div class="ico">📊</div><h3>形势判断 & 手动数棋</h3><p>随时查看双方目数与领先落后，棋盘标出判定地盘；终局可手动标记死子精确数子，判错可反复调整重数。</p></div>
-      <div class="card"><div class="ico">📚</div><h3>职业棋谱学习</h3><p>内置开局库 / 定式 / 征子 / 对杀 / 收官知识库，并可导入 SGF 棋谱、自我对弈、持续训练策略与目数网络。</p></div>
-      <div class="card"><div class="ico">🔁</div><h3>AI 复盘</h3><p>逐手点评好棋 / 正着 / 一般 / 缓手 / 失着，点击任意一手在棋盘上回看，快速定位问题手。</p></div>
-      <div class="card"><div class="ico">⚔️</div><h3>打劫与让子</h3><p>严格实现劫禁手（禁止立即回提），棋盘高亮劫禁点；支持 2～9 子让子局，白棋贴目相应调整。</p></div>
+      <div class="card"><div class="ico">🧠</div><h3>有个职业级对手</h3><p>强手档接入 KataGo 引擎，每一步都认真算过。想轻松点也有普通档，速度快、随时能下。</p></div>
+      <div class="card"><div class="ico">🗡️</div><h3>贴身对杀不犯晕</h3><p>双方咬在一起对杀时，它会盯住自己快没气的棋，该救的救、该提的提；救不回来的就果断放弃，不会傻乎乎往别处跑。</p></div>
+      <div class="card"><div class="ico">📊</div><h3>随时知道谁领先</h3><p>点一下就能看双方目数、谁领先多少，棋盘上还会标出算作谁的地。终局能手动标死子，数得更准。</p></div>
+      <div class="card"><div class="ico">📚</div><h3>越下越有经验</h3><p>内置近十万盘职业和业余棋谱、几千种开局定式，还会自我对弈接着练，把高手的套路慢慢学进去。</p></div>
+      <div class="card"><div class="ico">🔁</div><h3>下完帮你复盘</h3><p>逐手告诉你这步是好棋、正着、缓手还是失着，点任意一手就能回到当时的局面，一眼看出问题出在哪。</p></div>
+      <div class="card"><div class="ico">⚔️</div><h3>打劫让子都规矩</h3><p>严格按围棋规则判劫，不能马上提回来的地方会红圈提醒；也能让 2～9 子，贴目自动帮你调好。</p></div>
     </div>
   </section>
 
   <section>
-    <div class="sec-tag">HIGHLIGHTS / 关键数据</div>
-    <h2>用数据说话</h2>
+    <div class="sec-tag">NUMBERS / 几个数字</div>
+    <h2>简单看看规模</h2>
     <div class="stats">
       <div class="stat"><div class="num count" data-to="19">0</div><div class="lab">标准棋盘路数</div></div>
-      <div class="stat"><div class="num count" data-to="200">0</div><div class="lab">KataGo 搜索/手</div></div>
-      <div class="stat"><div class="num count" data-to="75" data-suffix="%">0</div><div class="lab">引擎升级对局胜率</div></div>
-      <div class="stat"><div class="num count" data-to="9.9" data-dec="1" data-suffix="万+">0</div><div class="lab">职业 / 业余棋谱样本</div></div>
+      <div class="stat"><div class="num count" data-to="200">0</div><div class="lab">强手每步搜索次数</div></div>
+      <div class="stat"><div class="num count" data-to="75" data-suffix="%">0</div><div class="lab">升级后对旧版胜率</div></div>
+      <div class="stat"><div class="num count" data-to="9.9" data-dec="1" data-suffix="万+">0</div><div class="lab">学过的棋谱</div></div>
     </div>
   </section>
 
   <section id="joseki">
-    <div class="sec-tag">INTERACTIVE / 互动演示</div>
-    <h2>亲手摆一摆开局定式</h2>
-    <p class="sec-desc">点选下面的经典布局，棋盘会逐手演示；也可以在左侧棋盘上点击落子，与内置的简易应对下几手。看看职业棋手是如何占角、挂角、拆边的。</p>
+    <div class="sec-tag">TRY IT / 动手试试</div>
+    <h2>摆几手，看看开局怎么回事</h2>
+    <p class="sec-desc">点下面的布局名字，棋盘会一手工整地摆给你看，右边配上大白话讲解。想自己动手，也可以直接点左边棋盘落子，跟它下几手玩玩。</p>
     <div class="joseki-box">
       <div class="joseki-board"><svg id="josekiBoard" viewBox="0 0 100 100" role="img" aria-label="定式演示棋盘"></svg></div>
       <div class="joseki-info">
@@ -293,188 +298,179 @@
           <button class="joseki-tab" data-j="sanren">三连星</button>
         </div>
         <div class="joseki-name" id="jName">星位小飞挂</div>
-        <div class="joseki-desc" id="jDesc">黑先占星位，白小飞挂角，黑小飞守角——这是最基础的星位攻防骨架，后续可向两边拆二或夹击。</div>
+        <div class="joseki-desc" id="jDesc">黑先占角上的星位，白小飞过来挂角，黑再小飞把角守住——这是最常见、最好懂的开局骨架，后面双方各往边上拆开就进入中盘了。</div>
         <div class="joseki-moves" id="jMoves">1. 黑 → 星位　2. 白 → 小飞挂　3. 黑 → 小飞守　4. 白 → 拆二</div>
       </div>
     </div>
   </section>
 
   <section id="arch">
-    <div class="sec-tag">ARCHITECTURE / 技术架构</div>
-    <h2>一步棋是怎么算出来的</h2>
-    <p class="sec-desc">前端负责交互与棋盘渲染，后端把多层信号融合成一个着法：强手档由 KataGo 主导，其余档位由策略网络 + 目数搜索 + 战术模块协同。</p>
+    <div class="sec-tag">UNDER THE HOOD / 它怎么想的</div>
+    <h2>从你落子到它应招，中间发生了什么</h2>
+    <p class="sec-desc">简单说就是：网页负责让你下棋和看棋，后台负责把各种判断合起来选出下一步，再把下过的棋拿去学习。强手走职业引擎这条路，普通档走自研模块那条路。</p>
     <div class="arch-wrap">
-      <svg class="arch-svg" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="系统架构图：从前端棋盘到 AI 决策再到自主学习分层">
+      <svg class="arch-svg" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="系统架构图：网页、后台、AI 决策与学习分层">
         <defs>
-          <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b968"/><stop offset="1" stop-color="#a9742e"/></linearGradient>
-          <linearGradient id="aj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb98e"/><stop offset="1" stop-color="#2e7a58"/></linearGradient>
+          <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c99a3f"/><stop offset="1" stop-color="#9d7127"/></linearGradient>
+          <linearGradient id="aj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fae7c"/><stop offset="1" stop-color="#247453"/></linearGradient>
           <linearGradient id="ab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f9fd8"/><stop offset="1" stop-color="#3d6396"/></linearGradient>
-          <linearGradient id="ap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b08ad6"/><stop offset="1" stop-color="#6f4f9e"/></linearGradient>
-          <marker id="arw" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e6b968"/></marker>
+          <linearGradient id="ap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b08ad6"/><stop offset="1" stop-color="#7a58a8"/></linearGradient>
+          <marker id="arw" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b2863c"/></marker>
           <style>
-            .tt{font-size:15px;font-weight:700;fill:#f7dca4}
-            .ts{font-size:11.5px;fill:#9a9fb5}
-            .tn{font-size:12.5px;fill:#eef0f8;font-weight:600}
-            .bx{fill:#1a1e2b;stroke:#2e3247;stroke-width:1.2}
-            .bx2{fill:#141824;stroke:#2e3247;stroke-width:1.2}
+            .tt{font-size:15px;font-weight:700;fill:#2a3040}
+            .ts{font-size:11.5px;fill:#6b7280}
+            .tn{font-size:12.5px;fill:#2a3040;font-weight:600}
+            .bx{fill:#ffffff;stroke:#e6e0d3;stroke-width:1.2}
+            .bx2{fill:#faf8f3;stroke:#e6e0d3;stroke-width:1.2}
           </style>
         </defs>
 
-        <!-- 层标题带 -->
-        <text x="20" y="30" class="ts" fill="#5fb98e">CLIENT</text>
-        <text x="20" y="128" class="ts" fill="#6f9fd8">ACCESS</text>
-        <text x="20" y="236" class="ts" fill="#b08ad6">SERVICE</text>
-        <text x="20" y="352" class="ts" fill="#e6b968">DECISION</text>
-        <text x="20" y="520" class="ts" fill="#5fb98e">LEARNING</text>
+        <text x="20" y="30" class="ts" fill="#2f9569">你看得见的</text>
+        <text x="20" y="128" class="ts" fill="#3d6396">怎么连上</text>
+        <text x="20" y="236" class="ts" fill="#7a58a8">后台服务</text>
+        <text x="20" y="352" class="ts" fill="#b2863c">怎么选点</text>
+        <text x="20" y="520" class="ts" fill="#2f9569">怎么 learning</text>
 
-        <!-- 客户端层 -->
         <rect x="110" y="10" width="870" height="82" rx="14" class="bx"/>
         <rect x="110" y="10" width="6" height="82" rx="3" fill="url(#ab)"/>
         <text x="134" y="46" font-size="26">🖱️</text>
-        <text x="176" y="42" class="tt">客户端 · game.html</text>
-        <text x="176" y="66" class="ts">19 路棋盘渲染 · 打劫禁手判定 · 手动数子 · 形势判断 · AI 复盘 · 2–9 子让子</text>
-        <rect x="846" y="30" width="118" height="30" rx="15" fill="#1b2a3d" stroke="#3d6396"/>
-        <text x="905" y="49" font-size="11" fill="#8fb6e6" text-anchor="middle">GitHub Pages</text>
+        <text x="176" y="42" class="tt">网页棋盘 · game.html</text>
+        <text x="176" y="66" class="ts">落子 · 打劫提示 · 手动数子 · 形势判断 · 复盘回看 · 让子设置</text>
+        <rect x="846" y="30" width="118" height="30" rx="15" fill="#eef4fb" stroke="#a9c8e8"/>
+        <text x="905" y="49" font-size="11" fill="#3d6396" text-anchor="middle">直接打开就能用</text>
 
-        <line x1="545" y1="92" x2="545" y2="112" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
-        <text x="560" y="107" class="ts" font-size="10.5">HTTPS · sharecode 鉴权</text>
+        <line x1="545" y1="92" x2="545" y2="112" stroke="#b2863c" stroke-width="2" marker-end="url(#arw)"/>
+        <text x="560" y="107" class="ts" font-size="10.5">安全连接 · 免登录</text>
 
-        <!-- 接入层 -->
         <rect x="150" y="114" width="790" height="78" rx="14" class="bx"/>
         <rect x="150" y="114" width="6" height="78" rx="3" fill="url(#ap)"/>
         <text x="174" y="150" font-size="26">🌐</text>
-        <text x="216" y="146" class="tt" fill="#c9a8ec">接入 · WorkBuddy 线上后端</text>
-        <text x="216" y="170" class="ts">RESTful API · 鉴权与限流 · 静态页与算力服务分离部署</text>
-        <rect x="792" y="134" width="132" height="30" rx="15" fill="#2a2340" stroke="#6f4f9e"/>
-        <text x="858" y="153" font-size="11" fill="#c9a8ec" text-anchor="middle">CPU 推理服务</text>
+        <text x="216" y="146" class="tt">接入在线后台</text>
+        <text x="216" y="170" class="ts">网页只管显示，算棋交给云端，手机电脑都能流畅下</text>
+        <rect x="792" y="134" width="132" height="30" rx="15" fill="#f4eefb" stroke="#c3a8e0"/>
+        <text x="858" y="153" font-size="11" fill="#7a58a8" text-anchor="middle">云端算力</text>
 
-        <line x1="545" y1="192" x2="545" y2="212" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+        <line x1="545" y1="192" x2="545" y2="212" stroke="#b2863c" stroke-width="2" marker-end="url(#arw)"/>
 
-        <!-- 服务层 -->
         <rect x="110" y="214" width="870" height="92" rx="14" class="bx"/>
         <rect x="110" y="214" width="6" height="92" rx="3" fill="url(#ap)"/>
         <text x="134" y="252" font-size="26">⚙️</text>
-        <text x="176" y="248" class="tt" fill="#c9a8ec">服务层 · Flask server.py</text>
-        <text x="176" y="272" class="ts">统一编排落子、数目、状态、训练与健康检查</text>
-        <g font-size="11.5" fill="#d8c8ec">
-          <rect x="590" y="230" width="88" height="26" rx="7" class="bx2"/><text x="634" y="247" text-anchor="middle">/move</text>
-          <rect x="686" y="230" width="88" height="26" rx="7" class="bx2"/><text x="730" y="247" text-anchor="middle">/score</text>
-          <rect x="782" y="230" width="88" height="26" rx="7" class="bx2"/><text x="826" y="247" text-anchor="middle">/status</text>
-          <rect x="590" y="264" width="88" height="26" rx="7" class="bx2"/><text x="634" y="281" text-anchor="middle">/train</text>
-          <rect x="686" y="264" width="88" height="26" rx="7" class="bx2"/><text x="730" y="281" text-anchor="middle">/health</text>
-          <rect x="782" y="264" width="88" height="26" rx="7" class="bx2"/><text x="826" y="281" text-anchor="middle">/复盘</text>
+        <text x="176" y="248" class="tt">后台服务 · 统一调度</text>
+        <text x="176" y="272" class="ts">把落子、数目、状态、学习这些活分派好</text>
+        <g font-size="11.5" fill="#6b7280">
+          <rect x="590" y="230" width="88" height="26" rx="7" class="bx2"/><text x="634" y="247" text-anchor="middle">落子</text>
+          <rect x="686" y="230" width="88" height="26" rx="7" class="bx2"/><text x="730" y="247" text-anchor="middle">数目</text>
+          <rect x="782" y="230" width="88" height="26" rx="7" class="bx2"/><text x="826" y="247" text-anchor="middle">状态</text>
+          <rect x="590" y="264" width="88" height="26" rx="7" class="bx2"/><text x="634" y="281" text-anchor="middle">训练</text>
+          <rect x="686" y="264" width="88" height="26" rx="7" class="bx2"/><text x="730" y="281" text-anchor="middle">复盘</text>
+          <rect x="782" y="264" width="88" height="26" rx="7" class="bx2"/><text x="826" y="281" text-anchor="middle">健康</text>
         </g>
 
-        <line x1="545" y1="306" x2="545" y2="326" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+        <line x1="545" y1="306" x2="545" y2="326" stroke="#b2863c" stroke-width="2" marker-end="url(#arw)"/>
 
-        <!-- 决策层 -->
-        <rect x="90" y="328" width="890" height="172" rx="16" fill="#121a18" stroke="#3f8f68" stroke-width="1.4"/>
+        <rect x="90" y="328" width="890" height="172" rx="16" fill="#f7fbf8" stroke="#bcdcc9" stroke-width="1.4"/>
         <rect x="90" y="328" width="6" height="172" rx="3" fill="url(#aj)"/>
-        <text x="114" y="356" class="tt" fill="#8fe0b8">AI 决策融合 · 每手棋如何诞生</text>
+        <text x="114" y="356" class="tt" fill="#247453">AI 怎么选出下一步</text>
 
-        <!-- KataGo 强手分支 -->
-        <rect x="114" y="372" width="420" height="112" rx="12" fill="#161d2b" stroke="#8a6a2e" stroke-width="1.3"/>
+        <rect x="114" y="372" width="420" height="112" rx="12" fill="#fffdf7" stroke="#dfc98f" stroke-width="1.3"/>
         <rect x="114" y="372" width="5" height="112" rx="2.5" fill="url(#ag)"/>
         <text x="132" y="398" font-size="18">♟️</text>
-        <text x="160" y="397" class="tn" fill="#f7dca4">强手档 · KataGo 深度搜索</text>
-        <text x="132" y="421" class="ts">b10c128 网络 · 200 visits · 单线程 genmove</text>
-        <text x="132" y="441" class="ts">🛡️ 对杀守卫二次校正：濒危块救援 / 可提子兼顾</text>
-        <text x="132" y="461" class="ts">救不活则尊重弃子，避免脱先跑到大场</text>
-        <text x="132" y="477" class="ts" fill="#7a7f96" font-size="10.5">≈ 8–18 秒 / 手（线上实测）</text>
+        <text x="160" y="397" class="tn" fill="#9d7127">强手档 · KataGo 认真算</text>
+        <text x="132" y="421" class="ts">职业级网络 · 每步搜索约 200 次</text>
+        <text x="132" y="441" class="ts">🛡️ 再加一道对杀检查：该救的救、该提的提</text>
+        <text x="132" y="461" class="ts">救不回来的就放弃，不浪费手数</text>
+        <text x="132" y="477" class="ts" fill="#9aa1ae" font-size="10.5">约 8–18 秒一手（在线实测）</text>
 
-        <!-- 自研档分支 -->
-        <rect x="548" y="372" width="416" height="112" rx="12" fill="#161d2b" stroke="#3f8f68" stroke-width="1.3"/>
+        <rect x="548" y="372" width="416" height="112" rx="12" fill="#f8fcf9" stroke="#bcdcc9" stroke-width="1.3"/>
         <rect x="548" y="372" width="5" height="112" rx="2.5" fill="url(#aj)"/>
         <text x="566" y="398" font-size="18">🧩</text>
-        <text x="594" y="397" class="tn" fill="#8fe0b8">常规档 · 多模块协同</text>
-        <g font-size="11" fill="#dfeae4">
-          <rect x="566" y="410" width="120" height="26" rx="7" class="bx2"/><text x="626" y="427" text-anchor="middle">策略网络先验</text>
-          <rect x="694" y="410" width="120" height="26" rx="7" class="bx2"/><text x="754" y="427" text-anchor="middle">目数网络</text>
-          <rect x="822" y="410" width="126" height="26" rx="7" class="bx2"/><text x="885" y="427" text-anchor="middle">价值判断</text>
-          <rect x="566" y="444" width="120" height="26" rx="7" class="bx2"/><text x="626" y="461" text-anchor="middle">大局观</text>
-          <rect x="694" y="444" width="120" height="26" rx="7" class="bx2"/><text x="754" y="461" text-anchor="middle">深算搜索</text>
-          <rect x="822" y="444" width="126" height="26" rx="7" class="bx2"/><text x="885" y="461" text-anchor="middle">废着过滤</text>
+        <text x="594" y="397" class="tn" fill="#247453">普通档 · 快，随时能下</text>
+        <g font-size="11" fill="#5b6472">
+          <rect x="566" y="410" width="120" height="26" rx="7" class="bx2"/><text x="626" y="427" text-anchor="middle">该下哪</text>
+          <rect x="694" y="410" width="120" height="26" rx="7" class="bx2"/><text x="754" y="427" text-anchor="middle">数目数</text>
+          <rect x="822" y="410" width="126" height="26" rx="7" class="bx2"/><text x="885" y="427" text-anchor="middle">判胜负</text>
+          <rect x="566" y="444" width="120" height="26" rx="7" class="bx2"/><text x="626" y="461" text-anchor="middle">看大局</text>
+          <rect x="694" y="444" width="120" height="26" rx="7" class="bx2"/><text x="754" y="461" text-anchor="middle">往后算</text>
+          <rect x="822" y="444" width="126" height="26" rx="7" class="bx2"/><text x="885" y="461" text-anchor="middle">去废着</text>
         </g>
 
-        <line x1="545" y1="500" x2="545" y2="520" stroke="#e6b968" stroke-width="2" marker-end="url(#arw)"/>
+        <line x1="545" y1="500" x2="545" y2="520" stroke="#b2863c" stroke-width="2" marker-end="url(#arw)"/>
 
-        <!-- 学习层 -->
         <rect x="130" y="522" width="830" height="82" rx="14" class="bx"/>
         <rect x="130" y="522" width="6" height="82" rx="3" fill="url(#aj)"/>
         <text x="154" y="560" font-size="26">📚</text>
-        <text x="196" y="556" class="tt" fill="#8fe0b8">数据与持续学习</text>
-        <text x="196" y="580" class="ts">9.9 万职业 / 业余棋谱 · 5,944 开局定式 · 自我对弈与 SGF 复盘 · 增量训练（epoch 12）</text>
-        <path d="M945 560 q40 0 40 -230" fill="none" stroke="#5fb98e" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arw)"/>
-        <text x="978" y="400" class="ts" font-size="10.5" fill="#5fb98e" transform="rotate(90 978 400)">反馈进网络</text>
+        <text x="196" y="556" class="tt" fill="#247453">下完接着学</text>
+        <text x="196" y="580" class="ts">近十万盘棋谱 · 几千种开局 · 自我对弈 · 每盘都拿来接着练</text>
+        <path d="M945 560 q40 0 40 -230" fill="none" stroke="#2f9569" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arw)"/>
+        <text x="978" y="400" class="ts" font-size="10.5" fill="#2f9569" transform="rotate(90 978 400)">学到的反哺棋力</text>
       </svg>
     </div>
-    <p class="sec-desc" style="margin-top:20px">主要模块：<code>server.py</code> 统一接口 · <code>engine.py</code> 落子与劫规则 · <code>katago_bridge.py</code> 引擎桥接 · <code>fight_guard.py</code> 对杀守卫 · <code>scoring.py</code> 中国规则数子 · <code>quality.py</code> 废着过滤 · <code>global_sense.py</code> 大局观 · <code>search.py</code> 深算。</p>
   </section>
 
   <section id="eval">
-    <div class="sec-tag">EVALUATION / 棋力验证</div>
-    <h2>棋力提升，用对局说话</h2>
-    <p class="sec-desc">确定性自对弈，中国规则数子，双方各执黑白交替执子以消除先后手偏差。每一轮升级都与上一版本正面交手四局，胜率与胜负目数如下（数据来自本地对局日志）。</p>
+    <div class="sec-tag">IS IT STRONGER / 到底强不强</div>
+    <h2>每次升级，都跟老版本真下四盘</h2>
+    <p class="sec-desc">光说没用。每次改进之后，都让新版和旧版用同样的时间、双方轮流执黑执白实打实下四盘，按中国规则数子判胜负。结果如下，数据是本地对局日志里跑出来的。</p>
 
     <div class="win-grid">
       <div class="win-card">
-        <h3>① 接入 KataGo 职业引擎</h3>
-        <div class="vs">KataGo b10c128 · 200 visits　vs　旧强手（价值搜索 + 深算）</div>
-        <div class="win-big">75%<small>3 胜 1 负 · 4 局</small></div>
+        <h3>① 换上职业引擎之后</h3>
+        <div class="vs">KataGo 强手　vs　之前的自研强手</div>
+        <div class="win-big">75%<small>4 局 3 胜 1 负</small></div>
         <div class="bar"><i class="bwin" style="width:75%"></i><i class="blose" style="width:25%"></i></div>
-        <div class="bar-lab"><span><b>KataGo 胜 3</b></span><span>旧版胜 1</span></div>
+        <div class="bar-lab"><span><b>新版赢 3 盘</b></span><span>旧版赢 1 盘</span></div>
       </div>
       <div class="win-card">
-        <h3>② 加入对杀守卫</h3>
-        <div class="vs">带守卫 KataGo　vs　无守卫 KataGo（相同算力）</div>
-        <div class="win-big">75%<small>3 胜 1 负 · 4 局</small></div>
+        <h3>② 加了"对杀守卫"之后</h3>
+        <div class="vs">带守卫　vs　不带守卫（算力相同）</div>
+        <div class="win-big">75%<small>4 局 3 胜 1 负</small></div>
         <div class="bar"><i class="bwin" style="width:75%"></i><i class="blose" style="width:25%"></i></div>
-        <div class="bar-lab"><span><b>守卫版胜 3</b></span><span>无守卫胜 1</span></div>
+        <div class="bar-lab"><span><b>新版赢 3 盘</b></span><span>旧版赢 1 盘</span></div>
       </div>
     </div>
 
-    <h3 class="sub-h">逐局胜负明细</h3>
+    <h3 class="sub-h">一盘一盘看</h3>
     <table>
-      <thead><tr><th>轮次</th><th>对局</th><th>执棋</th><th>手数</th><th>结果</th><th>胜方</th></tr></thead>
+      <thead><tr><th>哪轮测试</th><th>第几局</th><th>新版执棋</th><th>手数</th><th>结果</th><th>谁赢了</th></tr></thead>
       <tbody>
-        <tr><td>引擎升级</td><td>第 1 局</td><td>黑</td><td>105</td><td>黑胜 10 目</td><td><span class="win">KataGo</span></td></tr>
-        <tr><td>引擎升级</td><td>第 2 局</td><td>白</td><td>147</td><td>白胜 28 目</td><td><span class="win">KataGo</span></td></tr>
-        <tr><td>引擎升级</td><td>第 3 局</td><td>黑</td><td>150</td><td>白胜 0 目</td><td><span class="lose">旧版 V12</span></td></tr>
-        <tr><td>引擎升级</td><td>第 4 局</td><td>白</td><td>150</td><td>白胜 36 目</td><td><span class="win">KataGo</span></td></tr>
-        <tr><td>对杀守卫</td><td>第 1 局</td><td>黑</td><td>160</td><td>白胜 16 目</td><td><span class="lose">无守卫</span></td></tr>
-        <tr><td>对杀守卫</td><td>第 2 局</td><td>白</td><td>160</td><td>白胜 14 目</td><td><span class="win">守卫版</span></td></tr>
-        <tr><td>对杀守卫</td><td>第 3 局</td><td>黑</td><td>160</td><td>黑胜 20 目</td><td><span class="win">守卫版</span></td></tr>
-        <tr><td>对杀守卫</td><td>第 4 局</td><td>白</td><td>160</td><td>白胜 2 目</td><td><span class="win">守卫版</span></td></tr>
+        <tr><td>换引擎</td><td>第 1 局</td><td>黑</td><td>105</td><td>黑胜 10 目</td><td><span class="win">新版 KataGo</span></td></tr>
+        <tr><td>换引擎</td><td>第 2 局</td><td>白</td><td>147</td><td>白胜 28 目</td><td><span class="win">新版 KataGo</span></td></tr>
+        <tr><td>换引擎</td><td>第 3 局</td><td>黑</td><td>150</td><td>白胜 0 目</td><td><span class="lose">旧版</span></td></tr>
+        <tr><td>换引擎</td><td>第 4 局</td><td>白</td><td>150</td><td>白胜 36 目</td><td><span class="win">新版 KataGo</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 1 局</td><td>黑</td><td>160</td><td>白胜 16 目</td><td><span class="lose">旧版</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 2 局</td><td>白</td><td>160</td><td>白胜 14 目</td><td><span class="win">新版</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 3 局</td><td>黑</td><td>160</td><td>黑胜 20 目</td><td><span class="win">新版</span></td></tr>
+        <tr><td>对杀守卫</td><td>第 4 局</td><td>白</td><td>160</td><td>白胜 2 目</td><td><span class="win">新版</span></td></tr>
       </tbody>
     </table>
 
-    <h3 class="sub-h">线上模型实时指标</h3>
+    <h3 class="sub-h">线上模型现在的水平</h3>
     <div class="metric-grid">
-      <div class="metric"><div class="mv">42.0%</div><div class="mk">落子预测 top-1 命中率</div></div>
-      <div class="metric"><div class="mv">61.4%</div><div class="mk">胜负预测准确率</div></div>
+      <div class="metric"><div class="mv">42.0%</div><div class="mk">猜中下一手的概率</div></div>
+      <div class="metric"><div class="mv">61.4%</div><div class="mk">判断胜负的准确率</div></div>
       <div class="metric"><div class="mv">11.18</div><div class="mk">数目平均误差（目）</div></div>
-      <div class="metric"><div class="mv">epoch 12</div><div class="mk">已训练轮次</div></div>
+      <div class="metric"><div class="mv">12</div><div class="mk">已经训练轮次</div></div>
       <div class="metric"><div class="mv">7</div><div class="mk">自我对弈局数</div></div>
-      <div class="metric"><div class="mv">9.9 万</div><div class="mk">棋谱学习样本</div></div>
+      <div class="metric"><div class="mv">9.9 万</div><div class="mk">学过的棋谱</div></div>
     </div>
-    <p class="sec-desc" style="margin-top:16px;font-size:12px">注：对局胜率来自 4 局小样本自对弈，用于验证升级方向，不代表大规模统计显著性；线上指标可通过 <code>/status</code> 接口实时查询。</p>
+    <p class="sec-desc" style="margin-top:16px;font-size:12px">说明一下：胜率来自 4 局的小样本自对弈，主要用来确认"升级方向对不对"，不代表大规模统计的结论；线上实时指标可以通过 <code>/status</code> 接口查到。</p>
   </section>
 
   <section id="run">
-    <div class="sec-tag">QUICK START / 本地运行</div>
-    <h2>自己跑起来</h2>
-    <p class="sec-desc">本仓库的 <code>index.html</code> 是介绍页，<code>game.html</code> 是对弈页（默认连接已上线的公共后端）。若想本地自建后端，按下面步骤：</p>
-    <pre>git clone &lt;your-repo-url&gt;.git
-cd ai-go-player
+    <div class="sec-tag">RUN IT YOURSELF / 自己跑起来</div>
+    <h2>想自己搭一个？</h2>
+    <p class="sec-desc">仓库里的 <code>index.html</code> 就是这个介绍页，<code>game.html</code> 是对弈页（默认连着已经上线的后台，直接打开就能下）。如果你想在自己的机器上搭后台，按下面来：</p>
+    <pre>git clone &lt;你的仓库地址&gt;.git
+cd jjb-player
 pip install -r requirements.txt
-python server.py          # 默认监听 3000，可按需修改
-# 浏览器打开 game.html，若用本地后端，把其中 MODEL_SERVER 改为 http://127.0.0.1:8765</pre>
-    <p class="sec-desc">KataGo 引擎与网络模型体积较大，未随仓库分发；可在 <code>scripts/</code> 中按脚本下载放置到 <code>katago/</code>，无引擎时自动回退价值搜索，仍可正常对弈。</p>
+python server.py          # 默认监听 3000 端口
+# 浏览器打开 game.html；要用本地后台就把里面的 MODEL_SERVER 改成 http://127.0.0.1:8765</pre>
+    <p class="sec-desc">KataGo 引擎和模型文件比较大，没有放进仓库；可以按 <code>scripts/</code> 里的脚本下载放到 <code>katago/</code> 目录。没有引擎也没关系，会自动退回自研的下法，照样能玩。</p>
   </section>
 
   <div class="final-cta">
-    <h2>准备好下一盘了吗？</h2>
-    <p class="sec-desc" style="margin:0 auto 22px">选择执黑或执白、设置让子与棋力，落子即战。</p>
+    <h2>来下一盘试试？</h2>
+    <p class="sec-desc" style="margin:0 auto 22px">选好执黑执白、让子数和棋力，落子就开打。</p>
     <a class="btn btn-main" href="game.html">⚔️ 进入对弈界面</a>
   </div>
 
@@ -490,7 +486,7 @@ python server.py          # 默认监听 3000，可按需修改
   "use strict";
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- 鼠标追光：光标光晕 + 卡片 3D 跟随 ---------- */
+  /* 鼠标追光：光晕 + 卡片轻微跟随 */
   var glow = document.getElementById('cursor-glow');
   var gx = innerWidth/2, gy = innerHeight/2, cx = gx, cy = gy;
   document.addEventListener('pointermove', function(e){
@@ -520,12 +516,11 @@ python server.py          # 默认监听 3000，可按需修改
     })();
   }
 
-  /* ---------- 围棋棋盘绘制 ---------- */
+  /* 围棋棋盘绘制 */
   function boardSVG(svg, stones, last){
     var N=9, step=10, pad=8;
-    var s='<rect x="0" y="0" width="100" height="100" rx="4" fill="#e0b175"/>';
-    // 木纹
-    for(var k=0;k<6;k++) s+='<line x1="0" y1="'+(12+k*15)+'" x2="100" y2="'+(11+k*15)+'" stroke="#b98a4e" stroke-width=".4" opacity=".5"/>';
+    var s='<rect x="0" y="0" width="100" height="100" rx="4" fill="#e8c592"/>';
+    for(var k=0;k<6;k++) s+='<line x1="0" y1="'+(12+k*15)+'" x2="100" y2="'+(11+k*15)+'" stroke="#c39a5c" stroke-width=".4" opacity=".45"/>';
     var a=pad, b=pad+step*(N-1);
     for(var i=0;i<N;i++){
       var p=pad+step*i;
@@ -537,7 +532,7 @@ python server.py          # 默认监听 3000，可按需修改
     });
     stones.forEach(function(st,idx){
       var x=pad+step*st.x, y=pad+step*st.y, black=st.c===1;
-      var grad=black?'#050505':'#fdfdfd', hi=black?'#6d6d6d':'#ffffff';
+      var hi=black?'#6d6d6d':'#ffffff';
       s+='<circle class="stone" style="animation-delay:'+(idx*45)+'ms" cx="'+x+'" cy="'+y+'" r="4.4" fill="url(#g'+(black?'b':'w')+')"/>';
       s+='<circle cx="'+(x-1.1)+'" cy="'+(y-1.2)+'" r="1.1" fill="'+hi+'" opacity="'+(black?'.28':'.9')+'"/>';
       if(last && last.x===st.x && last.y===st.y)
@@ -554,22 +549,22 @@ python server.py          # 默认监听 3000，可按需修改
   var heroStones=[{x:2,y:2,c:1},{x:6,y:2,c:1},{x:4,y:4,c:-1},{x:2,y:6,c:-1},{x:6,y:6,c:1},{x:3,y:3,c:-1}];
   if(hero) boardSVG(hero, heroStones, {x:3,y:3});
 
-  /* ---------- 定式切换 ---------- */
+  /* 定式切换 */
   var JOKES={
-    star:{name:'星位小飞挂 · 常见攻防',
-      desc:'黑先占星位（角部要点，速度快、外向发展），白于小飞位挂角限制黑扩张；黑小飞守角扎实，白向边路拆二获得根据地。这是业余对局中出现频率最高的开局骨架之一。',
+    star:{name:'星位小飞挂 · 最常见',
+      desc:'黑先占角上的星位，白小飞过来挂角，黑再小飞把角守住——这是最常见、最好懂的开局骨架，后面双方各往边上拆开就进入中盘了。',
       moves:'1. 黑 → 星位　2. 白 → 小飞挂　3. 黑 → 小飞守　4. 白 → 拆二',
       stones:[{x:2,y:2,c:1},{x:3,y:1,c:-1},{x:2,y:3,c:1},{x:4,y:1,c:-1},{x:6,y:2,c:1},{x:5,y:3,c:-1}],last:{x:5,y:3}},
-    komoku:{name:'小目一间夹 · 重视实地',
-      desc:'小目偏重实地，一手守角一手挂角效率高。白挂角后，黑用一间夹积极进攻，逼白向中央逃出，黑借机在外侧形成厚势——典型的"取势"思路。',
+    komoku:{name:'小目一间夹 · 抢实地',
+      desc:'小目更看重角上的实地。白来挂角时，黑用一间夹主动进攻，逼着白往中间跑，黑顺势在外面围出厚实的阵势——这是典型的"放长线钓大鱼"。',
       moves:'1. 黑 → 小目　2. 白 → 挂角　3. 黑 → 一间夹　4. 白 → 点三三',
       stones:[{x:2,y:3,c:1},{x:4,y:3,c:-1},{x:3,y:2,c:1},{x:2,y:1,c:-1},{x:6,y:2,c:1},{x:5,y:4,c:-1}],last:{x:5,y:4}},
-    china:{name:'中国流 · 快速布局',
-      desc:'黑以两个星位搭配边路高拆，形成向中央辐射的阵势，强调速度与全局平衡，是中国棋手在 1980 年代首创并风行的布局体系，至今仍是主流。',
+    china:{name:'中国流 · 铺得快',
+      desc:'黑用两个星位再配一手边路高拆，摆出一个朝中间展开的大阵势，讲究速度和全局平衡。这是中国棋手在上世纪八十年代搞出来、直到今天还很流行的布局。',
       moves:'1. 黑 → 星位　2. 白 → 星位　3. 黑 → 边路高拆　4. 白 → 挂角',
       stones:[{x:2,y:2,c:1},{x:6,y:2,c:-1},{x:4,y:5,c:1},{x:3,y:1,c:-1},{x:6,y:6,c:1},{x:5,y:3,c:-1}],last:{x:5,y:3}},
-    sanren:{name:'三连星 · 取势作战',
-      desc:'黑连续占据同一边三个星位，构筑大规模立体阵势，把棋局引向中央作战。白通常深入或浅消，黑以厚势为背景发动攻击——武宫正树"宇宙流"的基础。',
+    sanren:{name:'三连星 · 打大仗',
+      desc:'黑在一边连占三个星位，搭起一个立体大阵，把棋往中间引。白通常会打进来或者浅浅削一下，黑就借着厚势发动攻击——大名鼎鼎的"宇宙流"就是这么起的头。',
       moves:'1. 黑 → 星位　2. 白 → 小目　3. 黑 → 星位　4. 白 → 挂角　5. 黑 → 星位',
       stones:[{x:2,y:2,c:1},{x:6,y:2,c:1},{x:4,y:2,c:1},{x:3,y:1,c:-1},{x:7,y:3,c:-1},{x:2,y:5,c:-1}],last:{x:2,y:5}}
   };
@@ -590,7 +585,7 @@ python server.py          # 默认监听 3000，可按需修改
   });
   if(jb) showJoseki('star');
 
-  /* Hero 棋盘点击：切换几手演示 */
+  /* Hero 棋盘点击演示 */
   var heroSeq=[{x:2,y:2,c:1},{x:3,y:3,c:-1},{x:6,y:2,c:1},{x:5,y:3,c:-1},{x:4,y:4,c:1},{x:2,y:6,c:-1},{x:6,y:6,c:1},{x:3,y:6,c:-1}];
   var heroStep=heroStones.length;
   if(hero) hero.addEventListener('click',function(){
@@ -598,11 +593,11 @@ python server.py          # 默认监听 3000，可按需修改
     var st=heroSeq[heroStep++];
     heroStones.push(st);
     boardSVG(hero,heroStones,st);
-    document.getElementById('heroCap').textContent='已演示 '+heroStones.length+' 手 · 继续点击落子';
+    document.getElementById('heroCap').textContent='已演示 '+heroStones.length+' 手 · 继续点着玩';
   });
 
-  /* ---------- 滚动渐显 + 数字滚动 ---------- */
-  var revealEls=document.querySelectorAll('section, .win-card, .metric, .joseki-box');
+  /* 滚动渐显 + 数字滚动 */
+  var revealEls=document.querySelectorAll('section, .win-card, .metric, .joseki-box, .core');
   if('IntersectionObserver' in window && !reduce){
     var ro=new IntersectionObserver(function(entries){
       entries.forEach(function(en){
@@ -627,7 +622,7 @@ python server.py          # 默认监听 3000，可按需修改
     })(t0);
   }
 
-  /* 胜率条从 0 展开 */
+  /* 胜率条展开 */
   var bars=document.querySelectorAll('.bar i');
   bars.forEach(function(b){b.dataset.w=b.style.width;b.style.width='0';b.style.transition='width 1s cubic-bezier(.2,.8,.3,1)';});
   if('IntersectionObserver' in window && !reduce){
@@ -645,7 +640,7 @@ python server.py          # 默认监听 3000，可按需修改
     bars.forEach(function(b){b.style.width=b.dataset.w;});
   }
 
-  /* ---------- 导航高亮 + 返回顶部 ---------- */
+  /* 导航高亮 + 返回顶部 */
   var secs=[].slice.call(document.querySelectorAll('section[id]'));
   var navs=[].slice.call(document.querySelectorAll('.nav-links a'));
   if('IntersectionObserver' in window){
