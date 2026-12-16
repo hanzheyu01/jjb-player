@@ -6,32 +6,36 @@
 <title>AI 棋手 · 19路围棋</title>
 <style>
   :root{
-    --bg:#0c0d14; --panel:#171922; --panel2:#222534; --line:#313549;
-    --gold:#e6b968; --gold2:#f7dca4; --accent:#e8634a; --jade:#5fb98e;
-    --txt:#eef0f8; --sub:#959aB2; --glass:rgba(28,31,45,.78);
+    --bg:#f6f3ec; --panel:#ffffff; --panel2:#faf7f0; --line:#e6e0d3;
+    --gold:#b2863c; --gold2:#8f6a2c; --accent:#c8452f; --jade:#2f9569;
+    --txt:#252b38; --sub:#596273; --glass:rgba(255,255,255,.92);
+    --shadow:0 10px 28px rgba(80,60,30,.07),0 2px 7px rgba(80,60,30,.04);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{
     background:
-      radial-gradient(1100px 620px at 12% -10%, rgba(230,185,104,.12) 0%, transparent 55%),
-      radial-gradient(900px 620px at 92% 8%, rgba(94,150,200,.10) 0%, transparent 50%),
-      radial-gradient(700px 500px at 50% 100%, rgba(94,185,142,.07) 0%, transparent 60%),
+      radial-gradient(900px 520px at 8% -6%, rgba(178,134,60,.10) 0%, transparent 55%),
+      radial-gradient(880px 560px at 94% 4%, rgba(47,149,105,.07) 0%, transparent 52%),
+      radial-gradient(760px 520px at 50% 108%, rgba(200,69,47,.05) 0%, transparent 60%),
       var(--bg);
     color:var(--txt); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     min-height:100vh; padding-bottom:50px; position:relative;
   }
   body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:linear-gradient(rgba(255,255,255,.014) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.014) 1px,transparent 1px);
-    background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 78%)}
+    background-image:linear-gradient(rgba(80,60,30,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(80,60,30,.035) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 78%)}
+  #cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle,rgba(200,69,47,.10) 0%,rgba(178,134,60,.07) 36%,transparent 70%);
+    will-change:transform}
   .wrap{max-width:1040px;margin:0 auto;padding:26px 18px;position:relative;z-index:1}
   header{text-align:center;margin-bottom:22px;position:relative}
   header::after{content:"";display:block;width:120px;height:2px;margin:14px auto 0;
     background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
   h1{font-size:33px;letter-spacing:10px;font-weight:800;
-     background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#b9853c);
+     background:linear-gradient(180deg,#a97f36,#8f6a2c 60%,#6d4e1c);
      -webkit-background-clip:text;background-clip:text;color:transparent;
-     text-shadow:0 2px 20px rgba(230,185,104,.18)}
+     text-shadow:0 1px 0 rgba(255,255,255,.6)}
   h1 span{font-size:14px;letter-spacing:3px;display:block;margin-top:8px;color:var(--sub);font-weight:400;
     -webkit-text-fill-color:var(--sub)}
 
@@ -40,9 +44,9 @@
 
   .board-area{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
   .board-col{display:flex;flex-direction:column;gap:10px;max-width:100%}
-  .score-panel{background:linear-gradient(145deg,rgba(32,35,50,.95),rgba(20,22,33,.95));
-    border:1px solid rgba(230,185,104,.55);border-radius:14px;padding:13px 15px;
-    box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+  .score-panel{background:linear-gradient(145deg,#ffffff,#faf6ee);
+    border:1px solid rgba(178,134,60,.4);border-radius:14px;padding:13px 15px;
+    box-shadow:var(--shadow)}
   .score-row{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0}
   .score-bar{flex:1;height:18px;border-radius:9px;overflow:hidden;display:flex;background:#000;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
@@ -50,12 +54,12 @@
   .score-bar .sw{background:linear-gradient(90deg,#fff,#ccc)}
   .score-legend{font-size:11px;color:var(--sub);margin-top:6px;opacity:.85}
   .board-frame{padding:9px;border-radius:16px;
-    background:linear-gradient(145deg,#3a2a18,#241a0e);
-    box-shadow:0 14px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,160,.25),inset 0 -2px 6px rgba(0,0,0,.5);
-    border:1px solid rgba(230,185,104,.22)}
+    background:linear-gradient(145deg,#e8c592,#c19256);
+    box-shadow:0 10px 28px rgba(120,80,30,.18),inset 0 1px 0 rgba(255,255,255,.5);
+    border:1px solid rgba(178,134,60,.35)}
   canvas{background:#c8a06a;border-radius:6px;cursor:pointer;
          max-width:100%;height:auto;touch-action:manipulation;display:block;
-         box-shadow:inset 0 0 0 1px rgba(90,60,30,.5),0 3px 12px rgba(0,0,0,.4)}
+         box-shadow:inset 0 0 0 1px rgba(90,60,30,.4),0 3px 12px rgba(120,80,30,.18)}
   canvas.mark-mode{cursor:crosshair}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(212,162,78,.25);
         border-top-color:var(--gold);border-radius:50%;vertical-align:-2px;margin-right:6px;
@@ -70,9 +74,10 @@
     h1{font-size:22px;letter-spacing:5px}
   }
   .side{flex:1;min-width:230px;display:flex;flex-direction:column;gap:13px}
-  .card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);
-    border-radius:15px;padding:15px 17px;box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04)}
-  .card h3{font-size:14px;color:var(--gold);letter-spacing:2px;margin-bottom:11px;font-weight:600;
+  .card{background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(200,69,47,.06),transparent 62%),var(--glass);
+    backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:15px;padding:15px 17px;box-shadow:var(--shadow);transition:box-shadow .18s}
+  .card h3{font-size:14px;color:var(--gold2);letter-spacing:2px;margin-bottom:11px;font-weight:600;
     display:flex;align-items:center;gap:8px}
   .card h3::before{content:"";width:3px;height:15px;border-radius:2px;
     background:linear-gradient(180deg,var(--gold2),var(--gold))}
@@ -81,21 +86,21 @@
          border-radius:8px;padding:6px 10px;font-size:13px;outline:none;transition:.15s}
   select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,185,104,.12)}
   .btns{display:flex;gap:7px;flex-wrap:wrap}
-  .btn{border:1px solid var(--line);background:linear-gradient(145deg,rgba(45,49,66,.9),rgba(30,33,47,.9));
+  .btn{border:1px solid var(--line);background:linear-gradient(145deg,#ffffff,#f7f3ea);
        color:var(--txt);padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;transition:.18s;
-       box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+       box-shadow:0 1px 2px rgba(80,60,30,.05)}
   .btn:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px);
-    box-shadow:0 4px 12px rgba(230,185,104,.15)}
+    box-shadow:0 4px 12px rgba(178,134,60,.16)}
   .btn:active{transform:translateY(0)}
-  .btn.primary{background:linear-gradient(135deg,#a9742e,#d19a45);border:1px solid #e6b968;color:#fff;font-weight:600;
-    box-shadow:0 4px 16px rgba(209,154,69,.28),inset 0 1px 0 rgba(255,255,255,.25)}
-  .btn.primary:hover{background:linear-gradient(135deg,#b98336,#e0a94e);box-shadow:0 6px 20px rgba(209,154,69,.4)}
-  .btn.mark{background:linear-gradient(135deg,#1e6b4f,#2a8f69);border-color:var(--jade);color:#fff}
-  .btn.mark:hover{background:linear-gradient(135deg,#25855f,#34a37a);box-shadow:0 4px 14px rgba(95,185,142,.3)}
-  .btn.active{background:linear-gradient(135deg,#8f3a2a,#c05138);border-color:var(--accent);color:#fff}
+  .btn.primary{background:linear-gradient(135deg,#c8452f,#a8341f);border:1px solid #a8341f;color:#fff;font-weight:600;
+    box-shadow:0 4px 14px rgba(200,69,47,.22)}
+  .btn.primary:hover{background:linear-gradient(135deg,#d4513a,#b23c26);box-shadow:0 6px 18px rgba(200,69,47,.3)}
+  .btn.mark{background:linear-gradient(135deg,#2f9569,#247a55);border-color:#247a55;color:#fff}
+  .btn.mark:hover{background:linear-gradient(135deg,#37a879,#2c8f62);box-shadow:0 4px 14px rgba(47,149,105,.28)}
+  .btn.active{background:linear-gradient(135deg,#c8452f,#a8341f);border-color:#a8341f;color:#fff}
   .status{font-size:14px;line-height:1.9;color:var(--sub);background:var(--glass);
     backdrop-filter:blur(10px);border:1px solid var(--line);border-left:3px solid var(--gold);
-    border-radius:12px;padding:12px 15px;min-height:64px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+    border-radius:12px;padding:12px 15px;min-height:64px;box-shadow:var(--shadow)}
   .status b{color:var(--txt)}
   .status .warn{color:var(--accent);font-weight:700}
   #movelist{max-height:180px;overflow-y:auto;font-size:12px;color:var(--sub);line-height:2}
@@ -110,26 +115,31 @@
   .cap{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}
   .cap b{color:var(--gold)}
   .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);
-         background:#2a2013;border:1px solid var(--gold);color:var(--gold);
+         background:#fff;border:1px solid var(--gold);color:var(--gold2);
          padding:10px 24px;border-radius:12px;font-size:15px;letter-spacing:2px;
-         opacity:0;transition:.3s;pointer-events:none;z-index:99}
+         opacity:0;transition:.3s;pointer-events:none;z-index:99;box-shadow:var(--shadow)}
   .toast.show{opacity:1}
-  .sgf-mask{display:none;position:fixed;inset:0;background:rgba(10,12,20,.75);z-index:100;
+  .sgf-mask{display:none;position:fixed;inset:0;background:rgba(40,34,24,.45);z-index:100;
             align-items:center;justify-content:center;padding:20px}
   .sgf-panel{background:var(--panel);border:1px solid var(--gold);border-radius:16px;
-             padding:22px;max-width:720px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  .sgf-panel h3{margin:0 0 12px;color:var(--gold)}
-  .sgf-panel textarea{width:100%;height:150px;background:#141722;color:#e8dcc0;border:1px solid var(--line);
+             padding:22px;max-width:720px;width:100%;box-shadow:0 20px 60px rgba(80,60,30,.2)}
+  .sgf-panel h3{margin:0 0 12px;color:var(--gold2)}
+  .sgf-panel textarea{width:100%;height:150px;background:#faf7f0;color:var(--txt);border:1px solid var(--line);
              border-radius:8px;padding:12px;font:12px/1.7 monospace;resize:vertical;word-break:break-all}
   .sgf-panel .btns{margin-top:14px;justify-content:flex-end}
   .note{font-size:12px;color:var(--sub);line-height:1.8;margin-top:10px;opacity:.85}
+  /* 对弈页只保留与下棋直接相关的内容，后台训练类整块隐藏（保留 DOM 以兼容事件绑定） */
+  .off-duty{display:none !important}
+  .go-hint{font-size:12px;color:var(--sub);line-height:1.7;margin-top:2px}
+  .go-hint b{color:var(--gold2)}
 </style>
 </head>
 <body>
+<div id="cursor-glow"></div>
 <div class="wrap">
   <header>
-    <h1>AI 棋 手<span>19路围棋 · 职业棋谱学习 · 形势判断 · 智能数目 · 手动数棋 · 对杀阅读</span></h1>
-    <div class="engine-badge">引擎 <b id="badgeEngine">检测中…</b> <span id="badgeAcc" style="opacity:.8"></span></div>
+    <h1>AI 棋 手<span>19 路标准围棋 · 悔棋 / 复盘 / 形势判断 / 手动数棋</span></h1>
+    <div class="engine-badge">对弈引擎 <b id="badgeEngine">检测中…</b> <span id="badgeAcc" style="opacity:.8"></span></div>
   </header>
 
   <!-- ============ 围棋 ============ -->
@@ -169,23 +179,12 @@
           <div class="cap"><span>⚪ 白方提子</span><b id="capW">0</b></div>
           <div class="cap"><span>手数</span><b id="goMoveNum">0</b></div>
         </div>
-        <div class="card">
-          <h3>🧠 自主学习</h3>
-          <div class="note" style="margin:0 0 8px">强手档已内置目数评估网络（3.2万局职业棋谱终局目数训练），每手试算候选、选下完后己方预估目数最高的一手，并自动避开送吃/自撞气。可持续导入真实对局、自动自我对弈学习。需模型服务器在线。</div>
-          <div class="btns">
-            <button class="btn" id="btnSelfplay">自我对弈 5 局</button>
-            <button class="btn" id="btnTrain">开始学习</button>
-            <button class="btn" id="btnTeach">教它这盘</button>
-          </div>
-          <div class="btns" style="margin-top:6px">
-            <button class="btn" id="btnImportToggle">导入职业棋谱</button>
-            <button class="btn" id="btnAuto">🔄 自动持续学习：关</button>
-          </div>
-          <div id="importBox" style="display:none;margin-top:8px">
-            <textarea id="importSgf" placeholder="粘贴 SGF 棋谱，可一次多盘（每盘以 ( 开头 ) 结尾）…" style="width:100%;height:80px;box-sizing:border-box;font-family:monospace;font-size:11px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px"></textarea>
-            <div class="btns" style="margin-top:5px"><button class="btn" id="btnImportDo">导入并学习</button></div>
-          </div>
-          <div id="learnLog" style="font-size:12px;color:var(--sub);line-height:1.8;margin-top:8px">—</div>
+        <!-- 后台训练/棋谱导入相关功能已挪出对弈页，仅保留 DOM 以兼容事件绑定 -->
+        <div class="card off-duty" aria-hidden="true">
+          <div id="learnLog"></div>
+          <div id="importBox"><textarea id="importSgf"></textarea></div>
+          <button id="btnSelfplay"></button><button id="btnTrain"></button><button id="btnTeach"></button>
+          <button id="btnImportToggle"></button><button id="btnAuto"></button><button id="btnImportDo"></button>
         </div>
         <div class="card" id="reviewCard" style="display:none">
           <h3>AI 复盘</h3>
@@ -194,7 +193,7 @@
           <div class="btns" style="margin-top:8px"><button class="btn" id="goBackLive">返回实战</button></div>
         </div>
         <div class="status" id="goStatus"></div>
-        <div class="note">默认使用深度学习策略网络（从 34 万局职业棋谱样本训练，需先启动模型服务器），可现场自我对弈持续学习；离线时自动回退本地知识库（开局/定式/征子/对杀/收官）。点"形势判断"可随时看双方目数与领先落后（棋盘方块标出判定地盘）；连下两次"停一手"即终局，自动智能数目给出明确胜负（中国规则，白贴 7.5 目；让子局白仅贴 0.5 目）。终局后也可用"手动数棋"：点棋子标记死子（红叉），再点"完成数棋"，按你标记的死子精确数子，死子判断不准时可反复调整重数。强手档加入对杀阅读（气数竞赛/征子/提子）与对杀守卫，近身肉搏更积极吃子救棋。</div>
+        <div class="go-hint">💡 选好执子与棋力，点<b>开始对局</b>即可落子。连两次<b>停一手</b>终局自动数目（中国规则，白贴 7.5 目）；死子有争议可用<b>手动数棋</b>逐子核对。</div>
       </div>
     </div>
   </div>
@@ -1051,16 +1050,16 @@ function checkModel(){
     .then(r=>r.json()).then(d=>{
       modelOnline=!!d.ok;
       katagoReady=!!d.katago;
-      const v=d.score?'<span style="color:#4ec9b0"> · 目数评估就绪'+(d.score_mae?`（误差${d.score_mae}目）`:'')+'</span>':'';
-      const kt=d.katago?'<span style="color:#e74c3c"> · KataGo强手</span>':'';
-      el.innerHTML=`<span style="color:#6c6">● 在线</span> <span style="opacity:.7">自学${d.train_count}次${v}${kt}</span>`;
+      const v=d.score?'<span style="color:#1f9c85"> · 目数评估就绪'+(d.score_mae?`（误差${d.score_mae}目）`:'')+'</span>':'';
+      const kt=d.katago?'<span style="color:#c8452f"> · KataGo强手</span>':'';
+      el.innerHTML=`<span style="color:#2f9569">● 在线</span> <span style="opacity:.7">自学${d.train_count}次${v}${kt}</span>`;
       // 标题下徽章
       const be=document.getElementById('badgeEngine'), ba=document.getElementById('badgeAcc');
       if(be&&ba){
         be.innerHTML=d.katago?'KataGo 职业引擎':(d.ok?'深度学习策略网络':'本地规则库');
         if(ba) ba.textContent=d.ok?`（命中 ${Math.round((d.top1||0)*100)}% / 学习 ${d.train_count} 次 / 对弈库 ${d.selfplay_games||0} 局）`:'';
       }
-    }).catch(()=>{ modelOnline=false; el.innerHTML='<span style="color:#c96">○ 未启动</span>（用本地库）';
+    }).catch(()=>{ modelOnline=false; el.innerHTML='<span style="color:#b8863c">○ 未启动</span>（用本地库）';
       const be=document.getElementById('badgeEngine'); if(be) be.textContent='本地规则库'; });
 }
 /* 是否存在气少的弱块: 有就必须先处理急所, 不能机械套定式/跟应手 */
@@ -1586,6 +1585,39 @@ function goShowReview(res,finalBd){
 goDraw(); goRefreshInfo();
 goStatus(`<b>欢迎对弈</b><br>选择让子与执子后点击"开始对局"，或直接落子体验`);
 checkModel();
+
+/* ===== 鼠标追光：柔和光晕 + 卡片局部聚光 + 轻微 3D 跟随 ===== */
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glow = document.getElementById('cursor-glow');
+  var gx = innerWidth/2, gy = innerHeight/2, cx = gx, cy = gy;
+  document.addEventListener('pointermove', function(e){
+    gx = e.clientX; gy = e.clientY;
+    var el = e.target.closest && e.target.closest('.card');
+    if(el){
+      var r = el.getBoundingClientRect();
+      var px = (e.clientX - r.left)/r.width, py = (e.clientY - r.top)/r.height;
+      el.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+      el.style.setProperty('--my',(py*100).toFixed(1)+'%');
+      if(!reduce && px>=0 && px<=1 && py>=0 && py<=1){
+        var rx = (0.5-py)*5, ry = (px-0.5)*5;
+        el.style.transform = 'perspective(800px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) translateY(-3px)';
+      }
+    }
+  }, {passive:true});
+  document.addEventListener('pointerout', function(e){
+    var el = e.target.closest && e.target.closest('.card');
+    if(el && !el.contains(e.relatedTarget)) el.style.transform='';
+  });
+  if(!reduce && glow){
+    (function follow(){
+      cx += (gx-cx)*0.14; cy += (gy-cy)*0.14;
+      glow.style.transform = 'translate('+(cx-260)+'px,'+(cy-260)+'px)';
+      requestAnimationFrame(follow);
+    })();
+  }
+})();
 </script>
 </body>
 </html>
