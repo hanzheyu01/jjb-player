@@ -789,7 +789,9 @@ function estimateScoreBD(b,n,komi){
     else if(inf[i]>1.5) black++;
     else if(inf[i]<-1.5) white++;
   }
-  return black-white-komi;
+  // 中国规则: black/white 为点数(子+围空), 1子=2目; 贴目 komi 单位为"目"。
+  // 先把点数差×2换成目, 再减贴目 —— 旧版直接减 komi 等于多贴一倍, 会算反胜负。
+  return (black-white)*2-komi;
 }
 function estimateScore(game){
   return estimateScoreBD(game.b,game.n,game.handicap>0?0.5:7.5);

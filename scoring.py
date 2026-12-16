@@ -99,7 +99,7 @@ def count(board,komi=7.5,method='auto',dead_mode='auto',dead=None):
                 for p in pts: owner[p]=-1
                 tw+=len(pts)
         bs=int((b==1).sum()); ws=int((b==-1).sum())
-        black=bs+tb; white=ws+tw+komi
+        black=bs+tb; white=ws+tw
     else:
         inf=influence(b); tb=tw=0
         for p in range(N*N):
@@ -107,8 +107,12 @@ def count(board,komi=7.5,method='auto',dead_mode='auto',dead=None):
             if inf[p]>0.6: owner[p]=1; tb+=1
             elif inf[p]<-0.6: owner[p]=-1; tw+=1
         bs=int((b==1).sum()); ws=int((b==-1).sum())
-        black=bs+tb; white=ws+tw+komi
-    margin=round(black-white,1)
+        black=bs+tb; white=ws+tw
+    # 中国规则: black/white 是"点数"(子+围空), 1 子 = 2 目, 黑贴 komi 目(分先7.5=3¾子, 让子局0.5)。
+    # 旧实现直接 black-white-komi 把"目"贴目扣在"子"点数上=多贴一倍, 会把小幅领先误判为落后。
+    # 正确: 先把点数差换算成目(×2), 再减贴目。
+    point_diff=black-white
+    margin=round(point_diff*2-komi,1)
     return {'black':round(black,1),'white':round(white,1),'margin':margin,
             'black_stones':bs,'white_stones':ws,'black_territory':tb,'white_territory':tw,
             'dead_black':dead_b,'dead_white':dead_w,'owner':owner.tolist(),
