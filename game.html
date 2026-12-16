@@ -1044,23 +1044,31 @@ const _sharecode=new URLSearchParams(location.search).get('sharecode')||'UYAAEDM
 const _scQ=_sharecode?('?sharecode='+encodeURIComponent(_sharecode)):'';
 function apiUrl(p){ return MODEL_SERVER+p+_scQ; }   // 线上带 sharecode 鉴权，本地可留空
 let modelOnline=false, katagoReady=false;
-function checkModel(){
+function checkModel(retry){
   const el=document.getElementById('modelStatus'); if(!el) return;
-  fetch(apiUrl('/status'),{signal:AbortSignal.timeout(1500)})
-    .then(r=>r.json()).then(d=>{
+  fetch(apiUrl('/status'),{signal:AbortSignal.timeout(8000)})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{
       modelOnline=!!d.ok;
       katagoReady=!!d.katago;
       const v=d.score?'<span style="color:#1f9c85"> · 目数评估就绪'+(d.score_mae?`（误差${d.score_mae}目）`:'')+'</span>':'';
-      const kt=d.katago?'<span style="color:#c8452f"> · KataGo强手</span>':'';
-      el.innerHTML=`<span style="color:#2f9569">● 在线</span> <span style="opacity:.7">自学${d.train_count}次${v}${kt}</span>`;
+      const kt=d.katago?'<span style="color:#c8452f"> · KataGo强手已就绪</span>':'';
+      el.innerHTML=`<span style="color:#2f9569">● 在线</span> <span style="opacity:.7">${v}${kt}</span>`;
       // 标题下徽章
       const be=document.getElementById('badgeEngine'), ba=document.getElementById('badgeAcc');
       if(be&&ba){
-        be.innerHTML=d.katago?'KataGo 职业引擎':(d.ok?'深度学习策略网络':'本地规则库');
-        if(ba) ba.textContent=d.ok?`（命中 ${Math.round((d.top1||0)*100)}% / 学习 ${d.train_count} 次 / 对弈库 ${d.selfplay_games||0} 局）`:'';
+        be.innerHTML=d.katago?'<span style="color:#c8452f">KataGo 职业引擎</span>':(d.ok?'深度学习策略网络':'本地规则库');
+        if(ba) ba.textContent=d.ok?`（命中 ${Math.round((d.top1||0)*100)}% / 对弈库 ${d.selfplay_games||0} 局）`:'';
       }
-    }).catch(()=>{ modelOnline=false; el.innerHTML='<span style="color:#b8863c">○ 未启动</span>（用本地库）';
-      const be=document.getElementById('badgeEngine'); if(be) be.textContent='本地规则库'; });
+      // 引擎刚就绪时刷新一次状态提示，让用户立刻看到
+      const st=document.getElementById('goStatus');
+      if(st && st.dataset.welcome==='1'){ st.dataset.welcome='0';
+        st.innerHTML='<b>KataGo 职业引擎已就绪</b><br>把「AI 棋力」选为<b>强手</b>即可对弈；或直接落子体验'; }
+    }).catch(()=>{
+      if(!retry){ setTimeout(()=>checkModel(true),1200); return; }   // 首次失败自动重试一次
+      modelOnline=false; katagoReady=false;
+      el.innerHTML='<span style="color:#b8863c">○ 未连接</span>（引擎未就绪，将用本地库）';
+      const be=document.getElementById('badgeEngine'); if(be) be.textContent='本地规则库（未连接）';
+    });
 }
 /* 是否存在气少的弱块: 有就必须先处理急所, 不能机械套定式/跟应手 */
 function goHasWeakGroup(b,n,color,maxLibs){
@@ -1159,8 +1167,9 @@ function goAIturn(){
     goStatus(`<b>AI 落子 ${String.fromCharCode(65+res.p%game.n)}${game.n-((res.p/game.n)|0)}</b>${bookTag}${wrTag}${extra}${pvTag}<br>轮到你落子（${game.turn===1?'黑':'白'}）`);
   };
   if(useServer){
-    const hint=goProHint(level);
-    if(hint){ setTimeout(()=>finish(hint),60); return; }   // 职业开局/定式直接走, 不经网络
+    // 强手档强制交给 KataGo：本地开局库/定式库只在业余档使用，避免强手档绕过引擎
+    const hint=(level===3)?null:goProHint(level);
+    if(hint){ setTimeout(()=>finish(hint),60); return; }   // 业余档职业开局/定式直接走, 不经网络
     // 最后一手: reviewLog 末项的 p
     const last=game.reviewLog.length? game.reviewLog[game.reviewLog.length-1].p : -1;
     const payload={board:Array.from(game.b),color:game.turn,last:last,level:level,
@@ -1583,7 +1592,8 @@ function goShowReview(res,finalBd){
   toast('复盘完成');
 }
 goDraw(); goRefreshInfo();
-goStatus(`<b>欢迎对弈</b><br>选择让子与执子后点击"开始对局"，或直接落子体验`);
+const _gs=document.getElementById('goStatus'); if(_gs) _gs.dataset.welcome='1';
+goStatus(`<b>欢迎对弈</b><br>正在连接 KataGo 职业引擎…「AI 棋力」选<b>强手</b>即可用职业引擎对弈`);
 checkModel();
 
 /* ===== 鼠标追光：柔和光晕 + 卡片局部聚光 + 轻微 3D 跟随 ===== */
