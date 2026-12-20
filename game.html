@@ -789,9 +789,10 @@ function estimateScoreBD(b,n,komi){
     else if(inf[i]>1.5) black++;
     else if(inf[i]<-1.5) white++;
   }
-  // 中国规则: black/white 为点数(子+围空), 1子=2目; 贴目 komi 单位为"目"。
-  // 先把点数差×2换成目, 再减贴目 —— 旧版直接减 komi 等于多贴一倍, 会算反胜负。
-  return (black-white)*2-komi;
+  // 中国规则数子法: 黑贴3¾子=7.5目, 与棋盘一半180.5比较。
+  // 黑胜目数 = 点数差 - 贴目(目)。1子=2目 与 贴目7.5目 的换算相互抵消, 不能再乘2。
+  // 校验: 黑185/白176 → 9-7.5=1.5目(黑胜3/4子); 黑184/白177 → -0.5目(白胜1/4子)。
+  return black-white-komi;
 }
 function estimateScore(game){
   return estimateScoreBD(game.b,game.n,game.handicap>0?0.5:7.5);

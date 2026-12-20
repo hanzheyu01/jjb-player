@@ -108,11 +108,12 @@ def count(board,komi=7.5,method='auto',dead_mode='auto',dead=None):
             elif inf[p]<-0.6: owner[p]=-1; tw+=1
         bs=int((b==1).sum()); ws=int((b==-1).sum())
         black=bs+tb; white=ws+tw
-    # 中国规则: black/white 是"点数"(子+围空), 1 子 = 2 目, 黑贴 komi 目(分先7.5=3¾子, 让子局0.5)。
-    # 旧实现直接 black-white-komi 把"目"贴目扣在"子"点数上=多贴一倍, 会把小幅领先误判为落后。
-    # 正确: 先把点数差换算成目(×2), 再减贴目。
-    point_diff=black-white
-    margin=round(point_diff*2-komi,1)
+    # 中国规则数子法: 黑贴 3¾ 子 = 7.5 目, 与棋盘一半 180.5 比较。
+    # 黑胜目数 = 黑点数 - 白点数 - 贴目(目)。
+    #   (黑点数-3.75-180.5)×2 = (黑点数-白点数)×2/2 - 7.5 = 点数差 - 7.5
+    # 即 1 子=2 目 与 贴目 7.5 目 的换算已相互抵消, 直接相减即可, 不能再乘 2。
+    # 校验: 黑185子/白176子 → 9-7.5=1.5目(黑胜3/4子); 黑184/白177 → 7-7.5=-0.5目(白胜1/4子)。
+    margin=round(black-white-komi,1)
     return {'black':round(black,1),'white':round(white,1),'margin':margin,
             'black_stones':bs,'white_stones':ws,'black_territory':tb,'white_territory':tw,
             'dead_black':dead_b,'dead_white':dead_w,'owner':owner.tolist(),
