@@ -86,6 +86,25 @@
     font-size:11px;color:var(--ink2);background:#fff;border:1px solid var(--line);
     padding:5px 15px;border-radius:99px;box-shadow:0 6px 18px rgba(80,60,30,.12)}
 
+  /* AI 陪练吉祥物 · 棋宝 */
+  .mascot-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 15px 5px 5px;box-shadow:var(--shadow)}
+  .mascot-badge img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eef1f5;
+    box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(204,72,49,.35)}
+  .mascot-badge .mb-txt{display:flex;flex-direction:column;line-height:1.25}
+  .mascot-badge .mb-name{font-size:14px;font-weight:800;color:#1d2331}
+  .mascot-badge .mb-role{font-size:11px;color:var(--ink2)}
+  .mascot-badge .mb-on{width:7px;height:7px;border-radius:50%;background:#28a866;
+    box-shadow:0 0 0 3px rgba(40,168,102,.15);margin-left:2px}
+  .mascot-intro{display:flex;align-items:center;gap:14px;margin-top:22px;max-width:520px;
+    background:linear-gradient(135deg,#fffdf8,#faf4e8);border:1px solid var(--line);
+    border-radius:16px;padding:10px 16px 10px 10px;box-shadow:var(--shadow)}
+  .mascot-intro .m-pic{width:76px;height:76px;flex:0 0 76px;border-radius:12px;object-fit:cover;background:#eef1f5;
+    border:2px solid #fff;box-shadow:0 0 0 1px rgba(204,72,49,.3),0 6px 14px rgba(60,50,40,.18)}
+  .mascot-intro .m-txt{font-size:13px;color:var(--ink2);line-height:1.75}
+  .mascot-intro .m-txt .m-name{font-weight:800;color:#1d2331;font-size:14px}
+  .mascot-intro .m-txt b{color:var(--red)}
+
   /* 通用 section */
   section{padding:52px 0}
   .sec-tag{font-size:12px;color:var(--red);letter-spacing:3px;font-weight:700;text-transform:uppercase}
@@ -226,6 +245,11 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
+        <div class="mascot-badge">
+          <img src="mascot-ai-sm.webp" alt="AI 陪练 棋宝">
+          <span class="mb-txt"><span class="mb-name">棋宝 · 你的 AI 陪练</span><span class="mb-role">Qibao · 随时在线</span></span>
+          <span class="mb-on" title="在线"></span>
+        </div>
         <div class="eyebrow">19 路标准围棋 · 陪练 / 复盘 / 局势判断</div>
         <h1>会下围棋，<br>还会<em>自己变强</em>的 AI</h1>
         <p class="lead">一个打开网页就能下棋的对手。接了职业级引擎当强手，能陪你从开局下到官子；下完还能帮你复盘、判断形势、数清目数。而且它边下边学，越下越稳。</p>
@@ -235,6 +259,10 @@
           <a class="btn btn-ghost" href="#core">先看看它能干嘛 ↓</a>
         </div>
         <div class="status-pill"><span class="dot"></span> 强手引擎在线 · 支持形势判断 / 手动数棋 / AI 复盘</div>
+        <div class="mascot-intro">
+          <img class="m-pic" src="mascot-ai.webp" alt="棋宝">
+          <div class="m-txt"><span class="m-name">你好，我是棋宝 👋</span><br>选「强手」档，我就是你的职业级对手。下完还能帮你复盘、数棋——来，下一盘试试？</div>
+        </div>
       </div>
       <div class="board-stage">
         <div class="board-glow"></div>

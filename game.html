@@ -68,6 +68,19 @@
   .engine-badge{display:inline-block;font-size:12px;color:var(--sub);border:1px solid var(--line);
         border-radius:999px;padding:4px 14px;margin-top:10px;letter-spacing:1px}
   .engine-badge b{color:var(--gold)}
+  /* 对手吉祥物 · 棋宝 */
+  .opponent{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#fffdf8,#faf4e8);
+        border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;
+        box-shadow:var(--shadow)}
+  .opponent img{width:52px;height:52px;flex:0 0 52px;border-radius:10px;object-fit:cover;background:#eef1f5;
+        border:2px solid #fff;box-shadow:0 0 0 1px rgba(200,69,47,.3),0 4px 10px rgba(60,50,40,.16)}
+  .opponent .op-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .opponent .op-name{font-size:14px;font-weight:800;color:#252b38}
+  .opponent .op-name small{font-size:10px;font-weight:500;color:var(--sub);margin-left:5px}
+  .opponent .op-lv{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .opponent .op-lv b{color:var(--accent);font-weight:700}
+  .opponent .op-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--jade);
+        box-shadow:0 0 0 3px rgba(47,149,105,.16)}
   @media (max-width:700px){
     .board-area{flex-direction:column}
     .side{width:100%}
@@ -152,6 +165,13 @@
       <div class="side">
         <div class="card">
           <h3>对局设置</h3>
+          <div class="opponent">
+            <img src="mascot-ai-sm.webp" alt="对手 棋宝">
+            <div class="op-txt">
+              <div class="op-name">棋宝 <small>AI 陪练</small></div>
+              <div class="op-lv"><span class="op-dot"></span> 对手就位 · 当前 <b id="opLevel">业余</b></div>
+            </div>
+          </div>
           <div class="row"><span>棋盘</span><span style="letter-spacing:1px">19路（标准盘）</span></div>
           <div class="row"><span>我方执子</span>
             <select id="goSide"><option value="1" selected>黑（先行）</option><option value="-1">白</option></select></div>
@@ -1630,6 +1650,16 @@ checkModel();
       requestAnimationFrame(follow);
     })();
   }
+})();
+
+/* ===== 对手名牌：AI 棋力联动 ===== */
+(function(){
+  var sel=document.getElementById('goLevel'), lab=document.getElementById('opLevel');
+  if(!sel||!lab) return;
+  var map={'1':'入门','2':'业余','3':'强手'};
+  function sync(){ lab.textContent=map[sel.value]||'业余'; }
+  sel.addEventListener('change',sync);
+  sync();
 })();
 </script>
 </body>
